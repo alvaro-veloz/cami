@@ -27,12 +27,14 @@
   (function initTheme() {
     const root   = document.documentElement;
     const btn    = document.getElementById('themeToggle');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
     let stored;
     try { stored = localStorage.getItem('ph-theme'); } catch { /* Storage is optional. */ }
     if (stored) root.setAttribute('data-theme', stored);
 
     function applyTheme(theme) {
       root.setAttribute('data-theme', theme);
+      if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim();
       try { localStorage.setItem('ph-theme', theme); } catch { /* Keep the theme for this visit. */ }
       btn?.setAttribute('aria-pressed', String(theme === 'light'));
       btn?.setAttribute('aria-label', 'Modo claro');

@@ -2831,7 +2831,7 @@ a.contacto-value:hover {
     @keyframes unfold-ink { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
   }
 }
-@media(max-width:760px) {
+@media(max-width:768px) {
   .proceso .container { grid-template-columns:1fr }
   .proceso .proceso-header { position:static }
   .proceso .proceso-step { grid-template-columns:minmax(64px,22%) 1fr }
@@ -3189,4 +3189,31 @@ html:has(.coffee-intro[open]) { overflow:hidden }
 .site-header .nav-controls {
   background: var(--bg);
   background: color-mix(in srgb, var(--bg) 94%, transparent);
+}
+
+/* Full-bleed backgrounds with content kept inside the device's safe area. */
+html { background: var(--bg); }
+.container, .city-contact, .site-footer .footer-content {
+  padding-left: max(var(--safe-inline), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--safe-inline), env(safe-area-inset-right, 0px));
+}
+.container { --safe-inline: clamp(1.5rem, 5vw, 5rem); }
+.city-contact { --safe-inline: clamp(1rem, 3vw, 3.5rem); }
+.site-footer .footer-content {
+  --safe-inline: clamp(1.5rem, 5vw, 5rem);
+  padding-bottom: max(var(--space-md), env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 768px) {
+  .opening-sequence { --opening-travel: 50svh; }
+  .sobre-mi { padding-block: max(4.5rem, calc(env(safe-area-inset-top, 0px) + 2rem)) 1.75rem; }
+  .encuentros, .servicios, .proceso { padding-block: 1.75rem; }
+  .servicios #servicios-titulo { margin-bottom: 1rem; }
+  .proceso .container { gap: 1.25rem; }
+  .proceso .proceso-step { padding-block: 1.1rem; }
+  .photo-marquee-section { padding-block: 1.25rem; }
+  .portrait-poem { padding-block: .75rem; }
+  .portrait-poem .portrait-line { height: auto; min-height: clamp(10rem, 40vw, 16rem); }
+  .city-contact { min-height: 0; padding-bottom: 1.5rem; }
+  .site-footer .footer-content { padding-top: 2rem; }
 }

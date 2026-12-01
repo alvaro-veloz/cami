@@ -3020,7 +3020,7 @@ a.contacto-value:hover {
   display:grid; align-items:center; justify-items:end; min-height:86svh;
   grid-template-columns:minmax(0,1fr) minmax(0,46%);
   padding:clamp(3rem,7vw,7rem) clamp(1rem,3vw,3.5rem);
-  background:#f4f7fb url('../img/ciudad-del-este.jpg') left center / contain no-repeat;
+  background:#f4f7fb;
 }
 .city-letter {
   grid-column:2; width:min(100%,39rem); box-sizing:border-box; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
@@ -3031,9 +3031,6 @@ a.contacto-value:hover {
 .city-letter h2 span { display:block; width:fit-content }
 @supports (background-clip:text) {
   .city-letter h2 span { background:#e5eef6 url('../img/ciudad-del-este.jpg') 25% 40% / 920% auto; background-clip:text; color:transparent; -webkit-text-stroke:1px #193954 }
-}
-@media(min-width:651px) {
-  .city-contact { background-size:min(51%,86svh) auto }
 }
 .city-letter label { display:grid; gap:.65rem; font-size:.95rem }
 .city-letter input,.city-letter select,.city-letter textarea {
@@ -3205,7 +3202,14 @@ html { background: var(--bg); }
 }
 
 @media (max-width: 768px) {
-  .opening-sequence { --opening-travel: 50svh; }
+  .opening-sequence {
+    --opening-travel: 50svh;
+    --hero-viewport: 100lvh;
+  }
+  .hero-stage { height: var(--hero-viewport, 100svh); }
+  .opening-sequence .hero-transition.is-tearing {
+    height: calc(var(--hero-viewport) + var(--opening-travel));
+  }
   .sobre-mi { padding-block: max(4.5rem, calc(env(safe-area-inset-top, 0px) + 2rem)) 1.75rem; }
   .encuentros, .servicios, .proceso { padding-block: 1.75rem; }
   .servicios #servicios-titulo { margin-bottom: 1rem; }
@@ -3218,7 +3222,14 @@ html { background: var(--bg); }
   .site-footer .footer-content { padding-top: 2rem; }
 }
 
-.city-contact-art { display: none; }
+.city-contact-art {
+  display: block;
+  grid-column: 1;
+  justify-self: center;
+  width: 100%;
+  max-width: 46rem;
+  height: auto;
+}
 
 @media (max-width: 768px) {
   html { scroll-padding-top: max(var(--nav-h), calc(env(safe-area-inset-top, 0px) + 3.75rem)); }
@@ -3231,13 +3242,7 @@ html { background: var(--bg); }
 @media (max-width: 650px) {
   .city-contact {
     justify-items: center;
-    background-image: none;
     padding-top: 1.5rem;
-  }
-  .city-contact-art {
-    display: block;
-    width: min(100%, 20rem);
-    height: auto;
-    object-fit: contain;
+    row-gap: .75rem;
   }
 }

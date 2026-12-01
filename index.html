@@ -616,6 +616,21 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <!-- ═══════════════════════════════════════════
        CTA BAND — Franja de conversión
   ═══════════════════════════════════════════ -->
+  <section class="appointment" id="agenda" aria-labelledby="agenda-title">
+    <model-viewer class="appointment-book" src="open-book.glb" alt="Libro abierto con una ilustración de paisaje y un marcapáginas" loading="lazy" camera-orbit="-9deg 21deg auto" field-of-view="30deg" shadow-intensity=".65" exposure="1.05" interaction-prompt="none"></model-viewer>
+    <div class="appointment-invite">
+      <h2 id="agenda-title">Agenda tu turno<br><em>sin miedo.</em></h2>
+      <button type="button" id="open-agenda" aria-haspopup="dialog">Abrir la agenda <span aria-hidden="true">↗</span></button>
+    </div>
+    <dialog class="appointment-pages" aria-labelledby="week-title">
+      <form method="dialog"><button autofocus aria-label="Cerrar agenda">×</button></form>
+      <div class="appointment-leaf"><p>Camila Bento</p><h2 id="week-title">Esta <br><em>semana.</em></h2></div>
+      <div class="appointment-week">
+        <ul><li>Lunes<span>Completo</span></li><li>Martes<span>Completo</span></li><li>Miércoles<span>Completo</span></li><li>Jueves<span>Completo</span></li><li>Viernes<span>Completo</span></li></ul>
+        <a href="#contacto">Consultar otra fecha ↗</a>
+      </div>
+    </dialog>
+  </section>
   <section class="city-contact" id="contacto" aria-labelledby="contacto-titulo">
     <img class="city-contact-art" src="img/ciudad-del-este.jpg" alt="Ciudad del Este, Paraguay" width="1300" height="1295" decoding="async" />
     <form class="city-letter" action="https://wa.me/59521293608" method="get">
@@ -662,6 +677,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
 
   </footer>
   <script src="js/carousels.js" defer></script>
+  <script src="js/agenda.js" defer></script>
   <script src="js/chapter-motion.js" defer></script>
   <script src="js/neural-field.js" defer></script>
   <script src="js/script.js" defer></script>

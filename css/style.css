@@ -3246,3 +3246,50 @@ html { background: var(--bg); }
     row-gap: .75rem;
   }
 }
+
+.appointment {
+  display:grid; grid-template-columns:auto auto; align-items:center; justify-content:center;
+  gap:clamp(2rem,9vw,10rem); padding:clamp(5rem,11vw,12rem) 6%;
+  background:#dfd8ca; color:#35292c; perspective:1200px;
+}
+.appointment-book {
+  display:block; width:min(43vw,40rem); aspect-ratio:1.18; height:auto;
+  background:transparent; transform:rotate(-4deg);
+}
+@media(max-width:600px) {
+  .appointment-book { width:min(90vw,28rem); }
+}
+.appointment-invite h2,.appointment-leaf h2 { font:400 clamp(3rem,6.6vw,7rem)/.96 Georgia,serif; letter-spacing:-.065em; margin:0 0 1.6rem; color:inherit }
+.appointment-invite button,.appointment-week a { color:inherit; background:none; font:inherit; border:0; border-bottom:1px solid currentColor; padding:.65rem 0; cursor:pointer }
+.appointment-pages {
+  margin:auto; padding:0; border:0; color:#392f30; background:#fbf6ea; width:min(48rem,92vw);
+  max-height:85svh; overflow:auto; box-shadow:0 30px 90px #0005;
+}
+.appointment-pages[open] { display:grid; grid-template-columns:1fr 1.2fr }
+.appointment-pages::backdrop { background:#171218b8 }
+.appointment-pages form { position:absolute; right:.5rem; top:.35rem; z-index:1 }
+.appointment-pages form button { font-size:1.6rem; color:inherit; width:44px; height:44px; border:0; background:transparent; cursor:pointer }
+.appointment-leaf,.appointment-week { padding:clamp(2rem,4vw,4rem) }
+.appointment-leaf { background:linear-gradient(90deg,#f4eddd 88%,#d6ccb8); display:grid; align-content:space-between; gap:2rem }
+.appointment-week ul { list-style:none; padding:0; margin:0 0 1.5rem }
+.appointment-week li { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; border-bottom:1px solid #cdbfa9; padding:.8rem 0; font:1.25rem Georgia,serif }
+.appointment-week li span { font: .8rem sans-serif; color:#665752 }
+@media(prefers-reduced-motion:no-preference) {
+  .appointment-pages[open] .appointment-week { transform-origin:left; animation:agenda-unfold .55s cubic-bezier(.2,.8,.2,1) both }
+  @keyframes agenda-unfold { from { transform:perspective(800px) rotateY(-45deg); opacity:.25 } to { transform:perspective(800px) rotateY(0); opacity:1 } }
+}
+@media(max-width:768px) {
+  .city-contact { grid-template-columns:minmax(0,1fr); padding-top:calc(4rem + env(safe-area-inset-top,0px)); scroll-margin-top:1rem }
+  .city-contact-art,.city-letter { grid-column:1 }
+  .city-contact-art { width:min(100%,30rem); grid-row:1; object-fit:contain }
+  .city-letter { grid-row:2; justify-self:center }
+}
+@media(max-width:600px) {
+  .appointment { grid-template-columns:1fr; justify-items:center; gap:2.5rem }
+  .appointment-invite { text-align:center }
+  .appointment-pages[open] { grid-template-columns:1fr }
+  .appointment-leaf { display:block; padding:1.5rem; background:#f2ebdb }
+  .appointment-leaf h2 { margin:.5rem 0 0; font-size:3rem }
+  .appointment-leaf br { display:none }
+  .appointment-week { padding:1rem 1.5rem 2rem }
+}

@@ -2,7 +2,7 @@
   const section = document.querySelector('#proceso');
   const track = section.querySelector('.proceso-steps');
   const steps = [...track.querySelectorAll('.proceso-step')];
-  const horizontal = matchMedia('(min-height: 540px) and (prefers-reduced-motion: no-preference)');
+  const horizontal = matchMedia('(min-width: 769px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)');
   let travel = 0;
   let frame = 0;
   function paint() {

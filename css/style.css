@@ -3048,7 +3048,7 @@ a.contacto-value:hover {
 .city-letter button span { margin-left:.6rem }
 .city-letter :focus-visible { outline:2px solid #dbc3a4; outline-offset:4px }
 @media(max-width:650px){
-  .city-contact { grid-template-columns:1fr; background-size:auto 64vw; background-position:center top; padding-top:65vw }
+  .city-contact { grid-template-columns:minmax(0,1fr) }
   .city-letter { grid-column:1; grid-template-columns:1fr; gap:1.4rem }
 }
 .city-letter { background:transparent; backdrop-filter:none; box-shadow:none; color:#193954 }
@@ -3216,4 +3216,28 @@ html { background: var(--bg); }
   .portrait-poem .portrait-line { height: auto; min-height: clamp(10rem, 40vw, 16rem); }
   .city-contact { min-height: 0; padding-bottom: 1.5rem; }
   .site-footer .footer-content { padding-top: 2rem; }
+}
+
+.city-contact-art { display: none; }
+
+@media (max-width: 768px) {
+  html { scroll-padding-top: max(var(--nav-h), calc(env(safe-area-inset-top, 0px) + 3.75rem)); }
+  .proceso .container { grid-template-columns: minmax(0, 1fr); }
+  .proceso .proceso-steps { min-width: 0; }
+  .proceso .proceso-step { grid-template-columns: minmax(2.75rem, 19%) minmax(0, 1fr); column-gap: .85rem; }
+  .proceso .step-desc { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 650px) {
+  .city-contact {
+    justify-items: center;
+    background-image: none;
+    padding-top: 1.5rem;
+  }
+  .city-contact-art {
+    display: block;
+    width: min(100%, 20rem);
+    height: auto;
+    object-fit: contain;
+  }
 }

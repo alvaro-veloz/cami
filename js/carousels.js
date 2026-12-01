@@ -191,29 +191,5 @@
   new ResizeObserver(requestGallery).observe(poem);
   reduced.addEventListener('change',requestGallery);
   window.addEventListener('scroll',requestGallery,{passive:true});
-  // Optional local portraits. Keep the file order even when images load out of order.
-  const extras = Array.from({length: 10}, (_, index) => 17 + index);
-  const loadExtras = new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    extras.forEach((number, index) => {
-      const image = new Image();
-      image.alt = 'Camila Bento';
-      image.decoding = 'async';
-      image.onload = () => {
-        const row = rows[index % rows.length];
-        const figure = document.createElement('figure');
-        figure.className = 'photo-marquee-card';
-        figure.dataset.photoNumber = number;
-        image.dataset.lightboxIndex = '';
-        const next = [...row.querySelectorAll('[data-photo-number]')].find(item => Number(item.dataset.photoNumber) > number);
-        figure.append(image);
-        row.insertBefore(figure, next || null);
-        renderGallery();
-      };
-      image.src = 'img/foto-' + number + '.jpg';
-    });
-  }, {rootMargin:'300px'});
-  loadExtras.observe(poem);
   renderGallery();
 })();

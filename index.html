@@ -51,7 +51,6 @@
   <!-- GSAP + ScrollTrigger -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/SplitText.min.js" defer></script>
 
   <!-- Lottie (animaciones opcionales — ver secciones marcadas "Lottie" en el HTML) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js" defer></script>
@@ -74,12 +73,30 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
       const intro = document.querySelector('.coffee-intro');
       if (!intro.showModal) return;
       intro.showModal();
-      const timer = setTimeout(() => {
+      const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const minimum = delay(matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 6000);
+      const pageLoaded = new Promise(resolve => window.addEventListener('load', resolve, { once:true }));
+      const prepared = new Promise(resolve => document.addEventListener('DOMContentLoaded', async () => {
+        const book = document.querySelector('.appointment-book');
+        const modelReady = new Promise(done => {
+          if (book.loaded || book.hidden) return done();
+          book.addEventListener('load', done, {once:true});
+          book.addEventListener('error', done, {once:true});
+          book.addEventListener('book-unavailable', done, {once:true});
+        });
+        const photos = [...document.querySelectorAll('img[src^="img/"]')];
+        async function decodeBatch() {
+          while (photos.length) await photos.shift().decode().catch(() => {});
+        }
+        await Promise.all([decodeBatch(), decodeBatch(), modelReady, document.fonts.ready, pageLoaded]);
+        resolve();
+      }, {once:true}));
+      Promise.all([minimum, Promise.race([prepared, delay(18000)])]).then(() => {
+        if (!intro.open) return;
         intro.classList.add('is-leaving');
         setTimeout(() => intro.close(), 300);
-      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1000 : 6000);
-      intro.addEventListener('close', () => clearTimeout(timer), { once: true });
-      window.addEventListener('pagehide', () => intro.close(), { once: true });
+      });
+      window.addEventListener('pagehide', () => intro.close(), { once:true });
     })();
   </script>
 
@@ -246,19 +263,19 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
         </ul>
         <div class="encuentros-fila">
           <figure class="encuentros-foto encuentros-foto--manos">
-            <img src="img/foto-6.webp" alt="Unas manos sujetan una muñeca con un hilo rojo" loading="lazy" decoding="async" width="406" height="471">
+            <img src="img/foto-6.webp" alt="Unas manos sujetan una muñeca con un hilo rojo" decoding="async" width="406" height="471">
           </figure>
 
           <figure class="encuentros-foto encuentros-foto--sonrisa">
-            <img src="img/foto-5.webp" alt="Un hombre sonríe y levanta el pulgar desde su silla de ruedas" loading="lazy" decoding="async" width="405" height="705">
+            <img src="img/foto-5.webp" alt="Un hombre sonríe y levanta el pulgar desde su silla de ruedas" decoding="async" width="405" height="705">
           </figure>
 
           <figure class="encuentros-foto encuentros-foto--camino">
-            <img src="img/foto-7.webp" alt="Una niña camina de la mano de otra persona" loading="lazy" decoding="async" width="405" height="413">
+            <img src="img/foto-7.webp" alt="Una niña camina de la mano de otra persona" decoding="async" width="405" height="413">
           </figure>
 
           <figure class="encuentros-foto encuentros-foto--notas">
-            <img src="img/foto-8.webp" alt="Mensajes manuscritos en papeles recortados en forma de nube" loading="lazy" decoding="async" width="408" height="699">
+            <img src="img/foto-8.webp" alt="Mensajes manuscritos en papeles recortados en forma de nube" decoding="async" width="408" height="699">
           </figure>
         </div>
         <ul class="encuentros-tarjetas" role="list">
@@ -288,7 +305,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <!-- ═══════════════════════════════════════════
        SERVICIOS — Filas fullwidth nivel awards
   ═══════════════════════════════════════════ -->
-  <div class="silk-chapter"><div class="neural-field" aria-hidden="true"><model-viewer alt="" loading="lazy" interaction-prompt="none" data-model="img/neuronal_cell_environment.glb"></model-viewer></div>
+  <div class="silk-chapter"><div class="neural-field" aria-hidden="true"></div>
   <section class="servicios" id="servicios" aria-labelledby="servicios-titulo">
     <div class="container">
       <h2 id="servicios-titulo"><span class="service-question">¿En qué puedo</span> <em>acompañarte?</em></h2>
@@ -300,7 +317,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
             <li>Autoestima</li>
             <li>Duelo</li>
           </ul>
-          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar terapia individual">Agendar sesión</a></div></details>
+          <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar terapia individual">Agendar sesión</a></div></details>
 <details name="consulta" id="servicio-pareja"><summary>Terapia de Pareja</summary><div class="service-body"><p>Reconstruir la comunicación, sanar las heridas relacionales y redescubrir la conexión. Un espacio neutral donde ambos son escuchados por igual.</p>
           <ul class="servicio-temas" role="list">
             <li>Comunicación</li>
@@ -308,7 +325,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
             <li>Intimidad</li>
             <li>Crisis</li>
           </ul>
-          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar terapia de pareja">Agendar sesión</a></div></details>
+          <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar terapia de pareja">Agendar sesión</a></div></details>
 <details name="consulta" id="servicio-ansiedad"><summary>Manejo de Ansiedad</summary><div class="service-body"><p>Aprende a reconocer los patrones que alimentan tu ansiedad y adquiere herramientas reales para regularla. No se trata de eliminar lo que sientes — sino de dejar de temerle.</p>
           <ul class="servicio-temas" role="list">
             <li>Ataques de pánico</li>
@@ -316,42 +333,42 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
             <li>Fobias</li>
             <li>Regulación emocional</li>
           </ul>
-          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar sesión de manejo de ansiedad">Agendar sesión</a></div></details>
+          <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar sesión de manejo de ansiedad">Agendar sesión</a></div></details>
 <details name="consulta" id="servicio-online"><summary>Sesión Online</summary><div class="service-body"><p>La distancia no es un obstáculo. Accede al acompañamiento psicológico desde la comodidad de tu hogar, con la misma profundidad y cuidado que la sesión presencial.</p>
           <ul class="servicio-temas" role="list">
             <li>Videollamada</li>
             <li>Flexible</li>
             <li>Todo Paraguay</li>
           </ul>
-          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar sesión online">Agendar sesión</a></div></details>
+          <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar sesión online">Agendar sesión</a></div></details>
       </div>
       <div class="service-folds" data-carousel-label="Otras terapias y acompañamientos">
         <details name="consulta-complementaria" id="servicio-duelo">
           <summary>Acompañamiento en duelo</summary>
           <div class="service-body">
             <p>Un espacio para hablar de una pérdida y explorar cómo sostenerte mientras tu día a día cambia.</p>
-            <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Consultar sobre acompañamiento en duelo">Consultar por WhatsApp</a>
+            <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Consultar sobre acompañamiento en duelo">Ver agenda</a>
           </div>
         </details>
         <details name="consulta-complementaria" id="servicio-autoestima">
           <summary>Trabajo de autoestima</summary>
           <div class="service-body">
             <p>Explora cómo te hablas, qué esperas de ti y cómo construir una relación más amable contigo.</p>
-            <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Consultar sobre trabajo de autoestima">Consultar por WhatsApp</a>
+            <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Consultar sobre trabajo de autoestima">Ver agenda</a>
           </div>
         </details>
         <details name="consulta-complementaria" id="servicio-estres">
           <summary>Manejo del estrés</summary>
           <div class="service-body">
             <p>Identifica qué te está sobrecargando y explora formas de poner límites y recuperar espacio para ti.</p>
-            <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Consultar sobre manejo del estrés">Consultar por WhatsApp</a>
+            <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Consultar sobre manejo del estrés">Ver agenda</a>
           </div>
         </details>
         <details name="consulta-complementaria" id="servicio-depresion">
           <summary>Acompañamiento en depresión</summary>
           <div class="service-body">
             <p>Un espacio para hablar de cómo te sientes y explorar apoyos y pasos que puedas dar a tu ritmo.</p>
-            <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Consultar sobre acompañamiento en depresión">Consultar por WhatsApp</a>
+            <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Consultar sobre acompañamiento en depresión">Ver agenda</a>
           </div>
         </details>
       </div></div>
@@ -428,7 +445,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <!-- ═══════════════════════════════════════════
        TESTIMONIOS — Slider editorial
   ═══════════════════════════════════════════ -->
-  </div>
+
   <section hidden class="testimonios" id="testimonios" aria-labelledby="testimonios-titulo">
     <div class="container">
 
@@ -590,23 +607,24 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
     </div>
 
     <blockquote class="portrait-poem" cite="https://pages.jh.edu/rrynasi1/spacetime/eprints/James1890ThePrinciplesOfPsychology_Vol.1.pdf"><div class="portrait-line"><p>Mi experiencia</p><figure style="--slot:0" class="photo-marquee-card">
-          <img data-lightbox-index="0" src="img/foto-9.webp" alt="Camila Bento en consulta" loading="lazy" width="240" height="320">
+          <img data-lightbox-index="0" src="img/foto-9.webp" alt="Camila Bento en consulta" decoding="async" width="240" height="320">
         </figure><figure style="--slot:1" class="photo-marquee-card photo-marquee-card--offset">
-          <img data-lightbox-index="1" src="img/foto-10.webp" alt="Camila Bento en su espacio de trabajo" loading="lazy" width="240" height="320">
-        </figure></div><div class="portrait-line"><p>es aquello a lo que</p><figure style="--slot:2" class="photo-marquee-card">
-          <img data-lightbox-index="2" src="img/foto-11.webp" alt="Camila Bento retrato" loading="lazy" width="240" height="320">
+          <img data-lightbox-index="1" src="img/foto-10.webp" alt="Camila Bento en su espacio de trabajo" decoding="async" width="240" height="320">
+        </figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-17.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-21.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-24.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-27.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><div class="portrait-line"><p>es aquello a lo que</p><figure style="--slot:2" class="photo-marquee-card">
+          <img data-lightbox-index="2" src="img/foto-11.webp" alt="Camila Bento retrato" decoding="async" width="240" height="320">
         </figure><figure style="--slot:3" class="photo-marquee-card photo-marquee-card--offset">
-          <img data-lightbox-index="3" src="img/foto-12.webp" alt="Camila Bento sonriendo" loading="lazy" width="240" height="320">
+          <img data-lightbox-index="3" src="img/foto-12.webp" alt="Camila Bento sonriendo" decoding="async" width="240" height="320">
         </figure><figure style="--slot:4" class="photo-marquee-card">
-          <img data-lightbox-index="4" src="img/foto-13.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
-        </figure></div><div class="portrait-line"><p>decido prestar atención.</p><figure style="--slot:5" class="photo-marquee-card photo-marquee-card--offset">
-          <img data-lightbox-index="5" src="img/foto-14.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
+          <img data-lightbox-index="4" src="img/foto-13.webp" alt="Camila Bento" decoding="async" width="240" height="320">
+        </figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-18.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-22.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-25.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><div class="portrait-line"><p>decido prestar atención.</p><figure style="--slot:5" class="photo-marquee-card photo-marquee-card--offset">
+          <img data-lightbox-index="5" src="img/foto-14.webp" alt="Camila Bento" decoding="async" width="240" height="320">
         </figure><figure style="--slot:6" class="photo-marquee-card">
-          <img data-lightbox-index="6" src="img/foto-15.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
+          <img data-lightbox-index="6" src="img/foto-15.webp" alt="Camila Bento" decoding="async" width="240" height="320">
         </figure><figure style="--slot:7" class="photo-marquee-card photo-marquee-card--offset">
-          <img data-lightbox-index="7" src="img/foto-16.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
-        </figure></div><cite>William James</cite></blockquote>
+          <img data-lightbox-index="7" src="img/foto-16.webp" alt="Camila Bento" decoding="async" width="240" height="320">
+        </figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-20.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-23.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img data-lightbox-index="" src="img/foto-26.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><cite>William James</cite></blockquote>
   </section>
+  </div><!-- /silk-chapter -->
 
   <!-- ═══════════════════════════════════════════
        PAUSA INTERACTIVA — Un minuto para ti
@@ -616,29 +634,51 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <!-- ═══════════════════════════════════════════
        CTA BAND — Franja de conversión
   ═══════════════════════════════════════════ -->
-  <section class="appointment" id="agenda" aria-labelledby="agenda-title">
-    <model-viewer class="appointment-book" src="open-book.glb" alt="Libro abierto con una ilustración de paisaje y un marcapáginas" loading="lazy" camera-orbit="-9deg 21deg auto" field-of-view="30deg" shadow-intensity=".65" exposure="1.05" interaction-prompt="none"></model-viewer>
-    <div class="appointment-invite">
-      <h2 id="agenda-title">Agenda tu turno<br><em>sin miedo.</em></h2>
-      <button type="button" id="open-agenda" aria-haspopup="dialog">Abrir la agenda <span aria-hidden="true">↗</span></button>
-    </div>
-    <dialog class="appointment-pages" aria-labelledby="week-title">
-      <form method="dialog"><button autofocus aria-label="Cerrar agenda">×</button></form>
-      <div class="appointment-leaf"><p>Camila Bento</p><h2 id="week-title">Esta <br><em>semana.</em></h2></div>
-      <div class="appointment-week">
-        <ul><li>Lunes<span>Completo</span></li><li>Martes<span>Completo</span></li><li>Miércoles<span>Completo</span></li><li>Jueves<span>Completo</span></li><li>Viernes<span>Completo</span></li></ul>
-        <a href="#contacto">Consultar otra fecha ↗</a>
+  <button class="agenda-launch" id="open-agenda" type="button" aria-haspopup="dialog" aria-controls="agenda">
+    <span>Agendamiento</span>
+    <model-viewer class="appointment-book" loading="eager" src="open-book.glb" alt="" aria-hidden="true" camera-orbit="-9deg 21deg auto" field-of-view="30deg" exposure="1.05" interaction-prompt="none"></model-viewer>
+  </button>
+  <dialog class="appointment-pages" id="agenda" aria-labelledby="agenda-title">
+    <div class="agenda-layout">
+      <header class="agenda-header">
+        <h2 id="agenda-title">Agendamiento</h2>
+        <form method="dialog"><button autofocus aria-label="Cerrar agenda">×</button></form>
+      </header>
+      <nav class="agenda-months" aria-label="Mes del calendario"></nav>
+      <div class="agenda-content">
+        <div class="agenda-calendar">
+          <h3 id="agenda-month"></h3>
+          <ol class="agenda-weekdays" aria-hidden="true">
+            <li>Lun</li><li>Mar</li><li>Mié</li><li>Jue</li><li>Vie</li>
+          </ol>
+          <ol class="agenda-days" aria-labelledby="agenda-month"></ol>
+        </div>
+        <aside class="agenda-hours" aria-labelledby="agenda-date">
+          <h3 id="agenda-date" aria-live="polite"></h3>
+          <ul>
+            <li><time>08:00</time><span>Reservado</span></li>
+            <li><time>09:00</time><span>Reservado</span></li>
+            <li><time>10:00</time><span>Reservado</span></li>
+            <li><time>11:00</time><span>Reservado</span></li>
+            <li><time>12:00</time><span>Reservado</span></li>
+            <li><time>13:00</time><span>Reservado</span></li>
+          </ul>
+        </aside>
       </div>
-    </dialog>
-  </section>
+    </div>
+  </dialog>
   <section class="city-contact" id="contacto" aria-labelledby="contacto-titulo">
     <img class="city-contact-art" src="img/ciudad-del-este.jpg" alt="Ciudad del Este, Paraguay" width="1300" height="1295" decoding="async" />
-    <form class="city-letter" action="https://wa.me/59521293608" method="get">
+    <form class="city-letter">
       <h2 id="contacto-titulo"><span>Te leo,</span> <span>con calma.</span></h2>
       <label>¿Cómo te llamas?<input autocomplete="given-name" id="contact-name" maxlength="80" required></label>
       <label>¿Cómo prefieres conversar?<select id="contact-mode"><option>Aún no lo sé</option><option>En Ciudad del Este</option><option>Por videollamada</option></select></label>
       <label class="city-message">Tu mensaje<textarea name="text" rows="3" maxlength="1200" required placeholder="Hola, Camila…"></textarea></label>
-      <button type="submit">Continuar en WhatsApp <span aria-hidden="true">↗</span></button>
+      <button type="submit">Enviar mensaje <span aria-hidden="true">↗</span></button>
+      <div class="letter-receipt" role="status">
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path pathLength="1" d="M24 12v12l8 5"/></svg>
+        <span></span>
+      </div>
     </form>
   </section>
 
@@ -659,9 +699,6 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
             <a href="https://www.threads.net/@camibento" target="_blank" rel="noopener" aria-label="Threads">
               <img src="https://cdn.simpleicons.org/threads/ffffff" width="16" height="16" alt="Threads" aria-hidden="true">
             </a>
-            <a href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="WhatsApp">
-              <img src="https://cdn.simpleicons.org/whatsapp/ffffff" width="16" height="16" alt="WhatsApp" aria-hidden="true">
-            </a>
           </div>
       <div class="footer-bottom">
         <span>© <span id="year"></span> Camila Bento · Psicóloga · Todos los derechos reservados</span>
@@ -679,6 +716,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <script src="js/carousels.js" defer></script>
   <script src="js/agenda.js" defer></script>
   <script src="js/chapter-motion.js" defer></script>
+  <script src="js/neuron-geometry.js" defer></script>
   <script src="js/neural-field.js" defer></script>
   <script src="js/script.js" defer></script>
 </body>

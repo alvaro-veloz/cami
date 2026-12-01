@@ -677,16 +677,6 @@
   }
 
   function main() {
-    const letter = document.querySelector('.city-letter');
-    letter.addEventListener('submit', event => {
-      event.preventDefault();
-      const url = new URL(letter.action);
-      const name = letter.querySelector('#contact-name').value.trim();
-      const mode = letter.querySelector('#contact-mode');
-      const preference = mode.selectedIndex ? '\nModalidad: ' + mode.value : '';
-      url.searchParams.set('text', 'Hola, Camila. Soy ' + name + '.\n' + letter.elements.text.value.trim() + preference);
-      window.location.assign(url.href);
-    });
     initHeroTear();
     initEncuentros();
 

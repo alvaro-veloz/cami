@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+  <!-- ═══════════════════════════════════════════
+       META BASE
+  ═══════════════════════════════════════════ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+  <!-- SEO -->
+  <title>Camila Bento | Psicóloga — Ciudad del Este, Paraguay</title>
+  <meta name="description" content="Acompañamiento psicológico cálido, profesional y profundamente humano. Un espacio seguro para sentir, entender y transformar. Ciudad del Este, Paraguay." />
+  <meta name="keywords" content="psicóloga, terapia, bienestar emocional, consulta psicológica, terapia individual, terapia de pareja, Ciudad del Este, Paraguay" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://psicologiahumanizada.com/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Camila Bento | Psicóloga — Ciudad del Este, Paraguay" />
+  <meta property="og:description" content="Acompañamiento psicológico cálido, profesional y profundamente humano." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://psicologiahumanizada.com/" />
+  <meta property="og:image" content="https://psicologiahumanizada.com/og-image.jpg" />
+  <meta property="og:locale" content="es_PY" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Camila Bento | Psicóloga — Ciudad del Este, Paraguay" />
+  <meta name="twitter:description" content="Acompañamiento psicológico cálido, profesional y profundamente humano." />
+  <meta name="twitter:image" content="https://psicologiahumanizada.com/og-image.jpg" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="img/favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="img/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="img/favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="img/favicon/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Camila Bento" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- ═══════════════════════════════════════════
+       FUENTES — Fraunces (editorial display) + DM Sans (cuerpo refinado)
+  ═══════════════════════════════════════════ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet" />
+
+  <!-- ═══════════════════════════════════════════
+       LIBRERÍAS CDN
+  ═══════════════════════════════════════════ -->
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/SplitText.min.js" defer></script>
+
+  <!-- Lottie (animaciones opcionales — ver secciones marcadas "Lottie" en el HTML) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js" defer></script>
+  <script src="js/lottie-data.js" defer></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- From Uiverse.io by esraaabdel-kareem - https://uiverse.io/esraaabdel-kareem/bad-dragonfly-54
+MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
+  <dialog class="coffee-intro" aria-label="Cargando la página">
+    <div class="coffee-loader" aria-hidden="true">
+      <div class="cup"><div class="cup-handle"></div><div class="smoke one"></div><div class="smoke two"></div><div class="smoke three"></div></div>
+      <div class="load">..........................</div>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const intro = document.querySelector('.coffee-intro');
+      if (!intro.showModal) return;
+      intro.showModal();
+      const timer = setTimeout(() => {
+        intro.classList.add('is-leaving');
+        setTimeout(() => intro.close(), 300);
+      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1000 : 6000);
+      intro.addEventListener('close', () => clearTimeout(timer), { once: true });
+      window.addEventListener('pagehide', () => intro.close(), { once: true });
+    })();
+  </script>
+
+  <!-- ═══════════════════════════════════════════
+       NAVEGACIÓN
+  ═══════════════════════════════════════════ -->
+  <header class="site-header" id="siteHeader" role="banner" hidden>
+    <nav class="nav-inner" aria-label="Navegación principal">
+
+      <div class="nav-controls">
+        <button class="theme-toggle" id="themeToggle" aria-label="Modo claro" aria-pressed="false" type="button">
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-thumb"></span>
+          </span>
+        </button>
+
+        <button class="nav-hamburger" id="navHamburger" aria-controls="navMobile" aria-label="Abrir menú" aria-expanded="false" type="button">
+          <b class="nav-current" aria-hidden="true"></b>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="nav-mobile" id="navMobile" aria-hidden="true" inert>
+        <ul class="nav-mobile-links" role="list">
+          <li><a href="#inicio" class="nav-mobile-link">Inicio</a></li>
+          <li><a href="#sobre-mi" class="nav-mobile-link">Sobre mí</a></li>
+          <li><a href="#a-tu-lado" class="nav-mobile-link">A tu lado</a></li>
+          <li><a href="#servicios" class="nav-mobile-link">Servicios</a></li>
+          <li><a href="#proceso" class="nav-mobile-link">Proceso</a></li>
+          <li><a href="#galeria" class="nav-mobile-link">Galería</a></li>
+          <li><a href="#contacto" class="nav-mobile-link">Contacto</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       HERO - Spline 3D
+  ═══════════════════════════════════════════ -->
+  <div class="opening-sequence">
+  <section class="hero-transition" id="inicio" aria-labelledby="heroTitle">
+    <div class="hero-stage">
+      <svg class="hero-tear" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <clipPath id="hero-tear-clip" clipPathUnits="objectBoundingBox">
+            <polygon id="hero-tear-left"></polygon>
+            <polygon id="hero-tear-right"></polygon>
+          </clipPath>
+        </defs>
+        <polyline id="hero-tear-seam" vector-effect="non-scaling-stroke"></polyline>
+      </svg>
+      <div class="hero">
+        <iframe
+          class="hero-spline"
+          src="https://my.spline.design/particleshandwithalan-TYf8OcSRXKPzd7m1Lp195ohC/"
+          title="Escena 3D de manos"
+          tabindex="-1"
+        ></iframe>
+        <h1 class="hero-title" id="heroTitle">
+          <span class="hero-title-words"><span>Cami</span> <span>Bento</span></span>
+        </h1>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SOBRE MÍ — Foto + filosofía editorial
+  ═══════════════════════════════════════════ -->
+  <section class="sobre-mi" id="sobre-mi" aria-labelledby="sobre-mi-titulo" tabindex="-1">
+    <div class="container">
+
+      <div class="sobre-mi-grid">
+
+        <div class="sobre-mi-visual">
+          <div class="photo-wheel" id="photoWheel" role="group" aria-label="Galería de Camila Bento">
+            <div class="photo-wheel-stage">
+              <button class="photo-slide" type="button" aria-label="Ampliar foto 1 de Camila Bento">
+                <img src="img/foto-1.webp" alt="Camila Bento - foto 1" class="photo-real" draggable="false" decoding="async">
+              </button>
+              <button class="photo-slide" type="button" aria-label="Ampliar foto 2 de Camila Bento" tabindex="-1">
+                <img src="img/foto-2.webp" alt="Camila Bento - foto 2" class="photo-real" draggable="false" decoding="async">
+              </button>
+              <button class="photo-slide" type="button" aria-label="Ampliar foto 3 de Camila Bento" tabindex="-1">
+                <img src="img/foto-3.webp" alt="Camila Bento - foto 3" class="photo-real" draggable="false" decoding="async">
+              </button>
+              <button class="photo-slide" type="button" aria-label="Ampliar foto 4 de Camila Bento" tabindex="-1">
+                <img src="img/foto-4.webp" alt="Camila Bento - foto 4" class="photo-real" draggable="false" decoding="async">
+              </button>
+            </div>
+            <div class="photo-wheel-controls" hidden>
+              <button id="photoPrev" type="button" aria-label="Foto anterior">‹</button>
+              <p id="photoCaption" aria-live="polite" aria-atomic="true">Psicóloga clínica</p>
+              <button id="photoNext" type="button" aria-label="Foto siguiente">›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIGHTBOX -->
+        <div class="lightbox" id="lightbox" aria-modal="true" role="dialog" aria-label="Ver foto ampliada" hidden>
+          <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+          <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar" type="button">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="lightbox-prev" id="lightboxPrev" aria-label="Foto anterior" type="button">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lightbox-img-wrap" id="lightboxImgWrap">
+            <img src="" alt="" class="lightbox-img" id="lightboxImg">
+          </div>
+          <button class="lightbox-next" id="lightboxNext" aria-label="Foto siguiente" type="button">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lightbox-counter" id="lightboxCounter" aria-hidden="true">1 / 4</div>
+        </div>
+
+        <!-- Columna texto -->
+        <div class="sobre-mi-text">
+          <div class="sobre-mi-identidad">
+            <h2 class="sobre-mi-nombre" id="sobre-mi-titulo">
+              <span>Camila</span> <span>Bento</span>
+            </h2>
+            <p class="sobre-mi-profesion">Psicóloga<br>clínica</p>
+          </div>
+
+          <div class="sobre-mi-presentacion">
+            <p>Puedes llegar con mil cosas en la cabeza o sin saber por dónde empezar.</p>
+            <p>Yo te escucho. Podemos ir hablando de lo que te pasa, a tu ritmo.</p>
+            <a href="#proceso" class="sobre-cta">Conoce cómo trabajo</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+  </div>
+
+  <section class="encuentros" id="a-tu-lado" aria-labelledby="encuentros-titulo">
+    <div class="container encuentros-composicion">
+      <h2 id="encuentros-titulo"><span>A tu</span> <em>lado</em></h2>
+
+      <div class="encuentros-marco">
+        <ul class="encuentros-tarjetas" role="list">
+          <li class="encuentros-tarjeta">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M24 10c7 0 12 5 12 11 0 5-3.6 8.6-8.6 8.6-4.6 0-6.4-2.6-6.4-6 0-2.6 1.4-3.6 3.4-3.2M14 22c-2.4 1.4-3.6 3.6-3.6 6.2 0 4.6 4.2 8 9.4 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span>Ansiedad</span>
+          </li>
+          <li class="encuentros-tarjeta">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M18 30C11 25 8 20 8 15.4 8 11.4 11 8 15.4 8c3.7 0 6.8 2.6 8.6 6.2C25.8 10.6 28.9 8 32.6 8 37 8 40 11.4 40 15.4 40 20 37 25 30 30l-6 5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span>Terapia de pareja</span>
+          </li>
+          <li class="encuentros-tarjeta">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="2"/>
+              <path d="M24 6v4M24 38v4M6 24h4M38 24h4M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span>Autoestima</span>
+          </li>
+        </ul>
+        <div class="encuentros-fila">
+          <figure class="encuentros-foto encuentros-foto--manos">
+            <img src="img/foto-6.webp" alt="Unas manos sujetan una muñeca con un hilo rojo" loading="lazy" decoding="async" width="406" height="471">
+          </figure>
+
+          <figure class="encuentros-foto encuentros-foto--sonrisa">
+            <img src="img/foto-5.webp" alt="Un hombre sonríe y levanta el pulgar desde su silla de ruedas" loading="lazy" decoding="async" width="405" height="705">
+          </figure>
+
+          <figure class="encuentros-foto encuentros-foto--camino">
+            <img src="img/foto-7.webp" alt="Una niña camina de la mano de otra persona" loading="lazy" decoding="async" width="405" height="413">
+          </figure>
+
+          <figure class="encuentros-foto encuentros-foto--notas">
+            <img src="img/foto-8.webp" alt="Mensajes manuscritos en papeles recortados en forma de nube" loading="lazy" decoding="async" width="408" height="699">
+          </figure>
+        </div>
+        <ul class="encuentros-tarjetas" role="list">
+          <li class="encuentros-tarjeta">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M24 10c-3 6-9 8-9 14a9 9 0 0018 0c0-6-6-8-9-14zM24 24v8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span>Duelo</span>
+          </li>
+          <li class="encuentros-tarjeta">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 16a6 6 0 016-6h16a6 6 0 016 6v8a6 6 0 01-6 6H20l-7 6v-6h-1a6 6 0 01-4-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span>Comunicación</span>
+          </li>
+          <li class="encuentros-tarjeta">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M24 8c8 4 14 4 14 4-1 14-6 20-14 24C16 32 11 26 10 12c0 0 6 0 14-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span>Bienestar</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SERVICIOS — Filas fullwidth nivel awards
+  ═══════════════════════════════════════════ -->
+  <div class="silk-chapter"><div class="neural-field" aria-hidden="true"><model-viewer alt="" loading="lazy" interaction-prompt="none" data-model="img/neuronal_cell_environment.glb"></model-viewer></div>
+  <section class="servicios" id="servicios" aria-labelledby="servicios-titulo">
+    <div class="container">
+      <h2 id="servicios-titulo"><span class="service-question">¿En qué puedo</span> <em>acompañarte?</em></h2>
+
+      <div class="service-edition"><div class="service-folds"><details name="consulta" id="servicio-individual" open><summary>Terapia Individual</summary><div class="service-body"><p>Un espacio íntimo y seguro para explorar tus emociones, patrones de pensamiento y heridas del pasado. Trabajamos juntos hacia una vida más plena y auténtica.</p>
+          <ul class="servicio-temas" role="list">
+            <li>Ansiedad</li>
+            <li>Depresión</li>
+            <li>Autoestima</li>
+            <li>Duelo</li>
+          </ul>
+          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar terapia individual">Agendar sesión</a></div></details>
+<details name="consulta" id="servicio-pareja"><summary>Terapia de Pareja</summary><div class="service-body"><p>Reconstruir la comunicación, sanar las heridas relacionales y redescubrir la conexión. Un espacio neutral donde ambos son escuchados por igual.</p>
+          <ul class="servicio-temas" role="list">
+            <li>Comunicación</li>
+            <li>Conflictos</li>
+            <li>Intimidad</li>
+            <li>Crisis</li>
+          </ul>
+          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar terapia de pareja">Agendar sesión</a></div></details>
+<details name="consulta" id="servicio-ansiedad"><summary>Manejo de Ansiedad</summary><div class="service-body"><p>Aprende a reconocer los patrones que alimentan tu ansiedad y adquiere herramientas reales para regularla. No se trata de eliminar lo que sientes — sino de dejar de temerle.</p>
+          <ul class="servicio-temas" role="list">
+            <li>Ataques de pánico</li>
+            <li>Estrés crónico</li>
+            <li>Fobias</li>
+            <li>Regulación emocional</li>
+          </ul>
+          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar sesión de manejo de ansiedad">Agendar sesión</a></div></details>
+<details name="consulta" id="servicio-online"><summary>Sesión Online</summary><div class="service-body"><p>La distancia no es un obstáculo. Accede al acompañamiento psicológico desde la comodidad de tu hogar, con la misma profundidad y cuidado que la sesión presencial.</p>
+          <ul class="servicio-temas" role="list">
+            <li>Videollamada</li>
+            <li>Flexible</li>
+            <li>Todo Paraguay</li>
+          </ul>
+          <a class="servicio-reserva" href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="Agendar sesión online">Agendar sesión</a></div></details>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PROCESO — Cómo trabajo (horizontal scroll)
+  ═══════════════════════════════════════════ -->
+  <section class="proceso" id="proceso" aria-labelledby="proceso-titulo">
+    <!-- Corazón decorativo de fondo (solo mobile) -->
+    <svg class="doodle-bg doodle-bg--heart" viewBox="0 0 200 180" fill="none" aria-hidden="true">
+      <path d="M100 165C55 130 20 98 20 62 20 34 42 14 68 14c14 0 27 7 32 18 5-11 18-18 32-18 26 0 48 20 48 48 0 36-35 68-80 103z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    </svg>
+    <div class="container">
+
+      <div class="proceso-header">
+        <svg class="doodle doodle--spiral doodle--spiral-1" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 8c6 0 10 4 10 9 0 4-3 7-7 7-3 0-5-2-5-5 0-2 1.6-3.6 3.6-3.6 1.6 0 2.8 1.2 2.8 2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        
+        <h2 class="section-title" id="proceso-titulo" data-gsap-reveal>
+          ¿Cómo es comenzar <br><em>la terapia?</em>
+        </h2>
+
+        <!-- Espacio reservado para animación Lottie (opcional).
+             Para activarla: pegá el link .json en data-lottie-src. -->
+        <div class="proceso-lottie" id="procesoLottie" data-lottie-src="" aria-hidden="true"></div>
+      </div>
+
+      <div class="proceso-steps" role="list">
+
+        <div class="proceso-step" role="listitem">
+          <div class="step-number" aria-hidden="true">01</div>
+          <svg class="process-ink" viewBox="0 0 200 170" fill="none" aria-hidden="true"><path pathLength="1" d="M8 93 C42 102 59 30 99 50 C146 74 96 156 59 115 C22 72 115 13 142 61 C162 98 73 138 82 79 C88 38 166 83 192 75"/></svg>
+          <h3 class="step-title">Primera consulta</h3>
+          <p class="step-desc">Nos conocemos. Escucho tu historia sin juicios. Evalúo tu situación y definimos juntos los objetivos del proceso.</p>
+        </div>
+
+        <div class="proceso-connector" aria-hidden="true"></div>
+
+        <div class="proceso-step" role="listitem">
+          <div class="step-number" aria-hidden="true">02</div>
+          <svg class="process-ink" viewBox="0 0 200 170" fill="none" aria-hidden="true"><path pathLength="1" d="M8 93 C51 93 45 40 89 46 C137 53 107 138 68 108 C32 78 112 38 138 68 C161 95 169 81 192 75"/></svg>
+          <h3 class="step-title">Plan personalizado</h3>
+          <p class="step-desc">Diseño un plan terapéutico adaptado a ti. No hay recetas genéricas — cada proceso es único como la persona que lo vive.</p>
+        </div>
+
+        <div class="proceso-connector" aria-hidden="true"></div>
+
+        <div class="proceso-step" role="listitem">
+          <div class="step-number" aria-hidden="true">03</div>
+          <svg class="process-ink" viewBox="0 0 200 170" fill="none" aria-hidden="true"><path pathLength="1" d="M8 93 C40 96 56 45 91 57 C126 69 99 110 78 98 C61 88 109 59 137 73 S173 79 192 75"/></svg>
+          <h3 class="step-title">El camino</h3>
+          <p class="step-desc">Sesiones regulares donde exploramos, cuestionamos y transformamos. Un espacio de confianza que se construye con el tiempo.</p>
+        </div>
+
+        <div class="proceso-connector" aria-hidden="true"></div>
+
+        <div class="proceso-step" role="listitem">
+          <div class="step-number" aria-hidden="true">04</div>
+          <svg class="process-ink" viewBox="0 0 200 170" fill="none" aria-hidden="true"><path pathLength="1" d="M8 93 C46 94 63 74 93 74 S153 82 192 75"/></svg>
+          <h3 class="step-title">Transformación</h3>
+          <p class="step-desc">Reconoces recursos propios, tomas decisiones más conscientes y construyes la vida que eliges. No es el fin — es el comienzo.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TESTIMONIOS — Slider editorial
+  ═══════════════════════════════════════════ -->
+  </div>
+  <section hidden class="testimonios" id="testimonios" aria-labelledby="testimonios-titulo">
+    <div class="container">
+
+      <div class="testimonios-header">
+        <svg class="doodle doodle--heart doodle--heart-1" viewBox="0 0 30 26" fill="none" aria-hidden="true">
+          <path d="M15 24C6 18 2 13.4 2 8.6 2 4.8 4.9 2 8.4 2c2.3 0 4.3 1.3 5.6 3.3C15.3 3.3 17.3 2 19.6 2 23.1 2 26 4.8 26 8.6 26 13.4 22 18 15 24z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        
+        <h2 class="section-title" id="testimonios-titulo" data-gsap-reveal>
+          Lo que dicen<br><em>quienes confían</em>
+        </h2>
+      </div>
+
+      <!-- Track de testimonios -->
+      <div class="testimonios-wrapper">
+        <div class="testimonios-track-clip">
+          <div class="testimonios-track" id="testimoniosTrack" role="list" aria-label="Testimonios de pacientes">
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "El proceso con la psicóloga cambió mi forma de verme a mí mismo. Por primera vez en años sentí que alguien realmente me escuchaba sin juzgarme."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">A</div>
+              <div>
+                <cite class="testimonio-name">Andrés M.</cite>
+                <span class="testimonio-detail">Terapia individual · 8 meses</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "Llegamos como pareja al límite. La terapia nos dio herramientas que no sabíamos que necesitábamos. Hoy nuestra relación es más honesta y cercana que nunca."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">V</div>
+              <div>
+                <cite class="testimonio-name">Valentina y Carlos R.</cite>
+                <span class="testimonio-detail">Terapia de pareja · 6 meses</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "La modalidad online me permitió continuar mi proceso incluso viajando. La calidad del acompañamiento es exactamente igual — a veces incluso mejor desde la comodidad de casa."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">S</div>
+              <div>
+                <cite class="testimonio-name">Sofía L.</cite>
+                <span class="testimonio-detail">Sesión online · 1 año</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "Aprendí a reconocer mis patrones y a no repetir los mismos errores del pasado. Hoy tomo decisiones desde un lugar mucho más consciente y seguro."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">M</div>
+              <div>
+                <cite class="testimonio-name">Miguel F.</cite>
+                <span class="testimonio-detail">Terapia individual · 4 meses</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "Tenía miedo de empezar — pensaba que ir al psicólogo era reconocer que algo estaba mal. Ahora entiendo que es exactamente lo contrario: es elegirse."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">L</div>
+              <div>
+                <cite class="testimonio-name">Lucía P.</cite>
+                <span class="testimonio-detail">Terapia individual · 3 meses</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "Mi ansiedad me tenía paralizado. Después de unos meses de trabajo, tengo estrategias concretas que uso todos los días. La diferencia es enorme."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">R</div>
+              <div>
+                <cite class="testimonio-name">Roberto E.</cite>
+                <span class="testimonio-detail">Manejo de ansiedad · 5 meses</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "Lo que más valoro es que nunca me sentí juzgada. Pude hablar de cosas que jamás había dicho en voz alta y eso, de alguna forma, las hizo más manejables."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">C</div>
+              <div>
+                <cite class="testimonio-name">Carolina B.</cite>
+                <span class="testimonio-detail">Terapia individual · 7 meses</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonio" role="listitem">
+            <p class="testimonio-text">
+              "Pasé por un duelo muy difícil y no sabía cómo seguir. El acompañamiento fue un ancla. Aprendí que el dolor no desaparece, pero sí se puede transitar."
+            </p>
+            <footer class="testimonio-footer">
+              <div class="testimonio-avatar" aria-hidden="true">D</div>
+              <div>
+                <cite class="testimonio-name">Diego T.</cite>
+                <span class="testimonio-detail">Proceso de duelo · 6 meses</span>
+              </div>
+            </footer>
+          </blockquote>
+
+        </div><!-- /testimonios-track -->
+        </div><!-- /testimonios-track-clip -->
+
+        <!-- Controles -->
+        <div class="testimonios-controls" aria-label="Controles del carrusel">
+          <button class="testimonios-btn" id="testimoniosPrev" aria-label="Testimonio anterior" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="testimonios-progress-wrap" aria-hidden="true">
+            <div class="testimonios-progress-track">
+              <div class="testimonios-progress-bar" id="testimoniosProgressBar"></div>
+            </div>
+          </div>
+          <button class="testimonios-btn" id="testimoniosNext" aria-label="Siguiente testimonio" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12H19M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PHOTO MARQUEE — Solo fotos de Camila, diseño
+       distinto al primer marquee (sin íconos)
+  ═══════════════════════════════════════════ -->
+  <section class="photo-marquee-section" id="galeria" aria-labelledby="photo-marquee-titulo">
+    <div class="photo-marquee-header">
+      
+      <h2 class="section-title" id="photo-marquee-titulo">Un rostro <em>humano</em><br>detrás del consultorio</h2>
+    </div>
+
+    <blockquote class="portrait-poem" cite="https://pages.jh.edu/rrynasi1/spacetime/eprints/James1890ThePrinciplesOfPsychology_Vol.1.pdf"><div class="portrait-line"><p>Mi experiencia</p><figure style="--slot:0" class="photo-marquee-card">
+          <img data-lightbox-index="0" src="img/foto-9.webp" alt="Camila Bento en consulta" loading="lazy" width="240" height="320">
+        </figure><figure style="--slot:1" class="photo-marquee-card photo-marquee-card--offset">
+          <img data-lightbox-index="1" src="img/foto-10.webp" alt="Camila Bento en su espacio de trabajo" loading="lazy" width="240" height="320">
+        </figure></div><div class="portrait-line"><p>es aquello a lo que</p><figure style="--slot:2" class="photo-marquee-card">
+          <img data-lightbox-index="2" src="img/foto-11.webp" alt="Camila Bento retrato" loading="lazy" width="240" height="320">
+        </figure><figure style="--slot:3" class="photo-marquee-card photo-marquee-card--offset">
+          <img data-lightbox-index="3" src="img/foto-12.webp" alt="Camila Bento sonriendo" loading="lazy" width="240" height="320">
+        </figure><figure style="--slot:4" class="photo-marquee-card">
+          <img data-lightbox-index="4" src="img/foto-13.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
+        </figure></div><div class="portrait-line"><p>decido prestar atención.</p><figure style="--slot:5" class="photo-marquee-card photo-marquee-card--offset">
+          <img data-lightbox-index="5" src="img/foto-14.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
+        </figure><figure style="--slot:6" class="photo-marquee-card">
+          <img data-lightbox-index="6" src="img/foto-15.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
+        </figure><figure style="--slot:7" class="photo-marquee-card photo-marquee-card--offset">
+          <img data-lightbox-index="7" src="img/foto-16.webp" alt="Camila Bento" loading="lazy" width="240" height="320">
+        </figure></div><cite>William James</cite></blockquote>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PAUSA INTERACTIVA — Un minuto para ti
+  ═══════════════════════════════════════════ -->
+  
+
+  <!-- ═══════════════════════════════════════════
+       CTA BAND — Franja de conversión
+  ═══════════════════════════════════════════ -->
+  <section class="city-contact" id="contacto" aria-labelledby="contacto-titulo">
+    <form class="city-letter" action="https://wa.me/59521293608" method="get">
+      <h2 id="contacto-titulo"><span>Te leo,</span> <span>con calma.</span></h2>
+      <label>¿Cómo te llamas?<input autocomplete="given-name" id="contact-name" maxlength="80" required></label>
+      <label>¿Cómo prefieres conversar?<select id="contact-mode"><option>Aún no lo sé</option><option>En Ciudad del Este</option><option>Por videollamada</option></select></label>
+      <label class="city-message">Tu mensaje<textarea name="text" rows="3" maxlength="1200" required placeholder="Hola, Camila…"></textarea></label>
+      <button type="submit">Continuar en WhatsApp <span aria-hidden="true">↗</span></button>
+    </form>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER REVEAL — Texto gigante + links
+  ═══════════════════════════════════════════ -->
+  <footer class="site-footer" id="footer" role="contentinfo">
+
+    <div class="footer-content">
+      <a href="#inicio" class="footer-signature" aria-label="Camila Bento, volver al inicio"><span>Camila</span> <em>Bento</em></a>
+      <div class="footer-social" aria-label="Redes sociales">
+            <a href="https://www.instagram.com/camibento/" target="_blank" rel="noopener" aria-label="Instagram">
+              <img src="https://cdn.simpleicons.org/instagram/ffffff" width="16" height="16" alt="Instagram" aria-hidden="true">
+            </a>
+            <a href="https://www.facebook.com/cami.bento.1?locale=es_LA" target="_blank" rel="noopener" aria-label="Facebook">
+              <img src="https://cdn.simpleicons.org/facebook/ffffff" width="16" height="16" alt="Facebook" aria-hidden="true">
+            </a>
+            <a href="https://www.threads.net/@camibento" target="_blank" rel="noopener" aria-label="Threads">
+              <img src="https://cdn.simpleicons.org/threads/ffffff" width="16" height="16" alt="Threads" aria-hidden="true">
+            </a>
+            <a href="https://wa.me/59521293608" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <img src="https://cdn.simpleicons.org/whatsapp/ffffff" width="16" height="16" alt="WhatsApp" aria-hidden="true">
+            </a>
+          </div>
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> Camila Bento · Psicóloga · Todos los derechos reservados</span>
+        <span class="footer-credit">
+          <svg class="footer-credit-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M2 18l6.5-10 4 6 2-3L22 18H2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M8.5 8l1.4 1.6M17.5 9l1.1 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          Diseñado por <a href="https://andinawebstudio.com" target="_blank" rel="noopener">Andina Web Studio</a>
+        </span>
+      </div>
+    </div>
+
+  </footer>
+  <script src="js/carousels.js" defer></script>
+  <script src="js/chapter-motion.js" defer></script>
+  <script src="js/neural-field.js" defer></script>
+  <script src="js/script.js" defer></script>
+</body>
+
+</html>

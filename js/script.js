@@ -98,6 +98,7 @@
     const left = document.getElementById('hero-tear-left');
     const right = document.getElementById('hero-tear-right');
     const seam = document.getElementById('hero-tear-seam');
+    const loader = document.querySelector('.coffee-intro');
     if (!intro || !about || !left || !right || !seam || !CSS.supports('clip-path', 'url(#hero-tear-clip)')) return;
 
     const edge = [
@@ -110,20 +111,41 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame;
     let lastProgress;
+    let drawn = 0;
+    let drawingStarted;
 
-    function render() {
+    function render(now) {
       frame = undefined;
       if (reducedMotion.matches) return;
 
       const top = intro.getBoundingClientRect().top;
       const travel = intro.offsetHeight - intro.querySelector('.hero-stage').offsetHeight;
       const progress = Math.min(1, Math.max(0, -top / Math.max(1, travel)));
-      if (progress === lastProgress) return;
+      const previousDrawn = drawn;
+      if (progress > .02) drawn = 1;
+      else if (drawingStarted !== undefined && drawn < 1) {
+        const elapsed = Math.min(1, Math.max(0, (now - drawingStarted) / 1050));
+        drawn = elapsed * elapsed * (3 - 2 * elapsed);
+      }
+      if (drawn < 1 && drawingStarted !== undefined) scheduleRender();
+      if (progress === lastProgress && drawn === previousDrawn) return;
       lastProgress = progress;
+      seam.style.clipPath = 'inset(0 0 ' + ((1 - drawn) * 100) + '% 0)';
+      const crackWidth = y => .002 * Math.min(1, Math.max(0, (drawn - y) / .08));
 
+      // Add vertices at the tip and at the start of its taper.
+      const crackEdge = drawn === 0 || drawn === 1 ? edge : edge.flatMap(([x, y], index) => {
+        const next = edge[index + 1];
+        if (!next) return [[x, y]];
+        const [nextX, nextY] = next;
+        const taper = [drawn - .08, drawn]
+          .filter(point => point > y && point < nextY)
+          .map(point => [x + (nextX - x) * (point - y) / (nextY - y), point]);
+        return [[x, y], ...taper];
+      });
       const closed = 1 - progress ** 1.8;
-      const leftEdge = edge.map(([x, y]) => `${((x - 0.002) * closed).toFixed(5)},${y}`).join(' ');
-      const rightEdge = edge.map(([x, y]) => `${(1 - (1 - x - 0.002) * closed).toFixed(5)},${y}`).join(' ');
+      const leftEdge = crackEdge.map(([x, y]) => `${((x - crackWidth(y)) * closed).toFixed(5)},${y}`).join(' ');
+      const rightEdge = crackEdge.map(([x, y]) => `${(1 - (1 - x - crackWidth(y)) * closed).toFixed(5)},${y}`).join(' ');
       left.setAttribute('points', `0,0 ${leftEdge} 0,1`);
       right.setAttribute('points', `1,0 ${rightEdge} 1,1`);
       intro.style.setProperty('--hero-seam-opacity', Math.max(0, 1 - progress * 5));
@@ -137,7 +159,15 @@
       scheduleRender();
     }
 
+    function startDrawing() {
+      if (reducedMotion.matches) drawn = 1;
+      drawingStarted = performance.now();
+      scheduleRender();
+    }
+
     syncMotionPreference();
+    if (loader?.open) loader.addEventListener('close', startDrawing, {once:true});
+    else startDrawing();
     window.addEventListener('scroll', scheduleRender, { passive: true });
     window.addEventListener('resize', scheduleRender);
     window.addEventListener('pageshow', scheduleRender);

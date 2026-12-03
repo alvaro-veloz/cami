@@ -1875,19 +1875,27 @@ a.contacto-value:hover {
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 9000;
-  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: inherit;
   align-items: center;
   justify-content: center;
 }
 
-.lightbox[hidden] { display: none; }
+.lightbox[open] { display: flex; }
+.lightbox::backdrop { background: transparent; }
+html:has(.lightbox[open]) { overflow: hidden; }
 
 .lightbox-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(0,0,0,0.92);
-  backdrop-filter: blur(12px);
   opacity: 0;
   transition: opacity 0.4s var(--ease);
 }
@@ -3079,18 +3087,21 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) */
 .coffee-intro.is-leaving { opacity:0 }
 html:has(.coffee-intro[open]) { overflow:hidden }
 .coffee-loader { width:100px; height:80px; position:relative; display:flex; justify-items:center; align-items:center; isolation:isolate }
-.coffee-loader .cup { position:absolute; width:25px; height:18px; background:#fff; border:1px solid #2e2e2e; z-index:1; border-radius:2px 2px 10px 10px; animation:coffee-expansion 6s infinite ease-in-out; transform-origin:center }
-.coffee-loader .cup::after { content:""; position:absolute; top:-2px; width:calc(100% - 2px); height:2px; background:#fed59fca; border:1px solid #2e2e2ebe; border-radius:50% }
-.coffee-loader .cup::before { content:""; position:absolute; top:15px; width:calc(100% - 2px); height:4px; background:transparent; border:1px solid #2e2e2e; border-top:none; border-radius:50%; z-index:-1 }
-.coffee-loader .cup-handle { position:absolute; width:5px; height:10px; background:#fff; border:1px solid #2e2e2e; right:-5px; top:2px; border-radius:2px 10px 20px 2px }
-.coffee-loader .smoke { position:absolute; bottom:100%; left:50%; width:15px; height:25px; background:color-mix(in srgb,var(--text-muted) 55%,transparent); border-radius:50%; transform:translateX(-50%); animation:coffee-rise 6s infinite ease-in-out; filter:blur(8px) }
+.coffee-loader .cup { position:absolute; width:25px; height:18px; z-index:1; --coffee-shift:64px }
+.coffee-loader :is(.cup-body,.cup-handle,.cup-steam) { animation:coffee-expansion 6s infinite ease-in-out; will-change:transform }
+.coffee-loader .cup-body { position:absolute; inset:0; background:#fff; border:1px solid #2e2e2e; border-radius:2px 2px 10px 10px; transform-origin:left center; --coffee-wide-scale:4 }
+.coffee-loader .cup-steam { position:absolute; bottom:100%; left:50%; --coffee-wide-shift:37.5px }
+.coffee-loader .cup-body::after { content:""; position:absolute; top:-2px; width:calc(100% - 2px); height:2px; background:#fed59fca; border:1px solid #2e2e2ebe; border-radius:50% }
+.coffee-loader .cup-body::before { content:""; position:absolute; top:15px; width:calc(100% - 2px); height:4px; background:transparent; border:1px solid #2e2e2e; border-top:none; border-radius:50%; z-index:-1 }
+.coffee-loader .cup-handle { position:absolute; width:5px; height:10px; background:#fff; border:1px solid #2e2e2e; right:-4px; top:3px; border-radius:2px 10px 20px 2px; --coffee-wide-shift:75px }
+.coffee-loader .smoke { position:absolute; bottom:-1px; left:0; width:15px; height:25px; background:color-mix(in srgb,var(--text-muted) 55%,transparent); border-radius:50%; transform:translateX(-50%); animation:coffee-rise 6s infinite ease-in-out; filter:blur(8px) }
 .coffee-loader .smoke.two { animation-delay:1s }
 .coffee-loader .smoke.three { animation-delay:2s }
 .coffee-loader .load { position:absolute; font-size:10px; opacity:.7; top:45%; left:50%; transform:translateX(-50%); z-index:-1 }
 @keyframes coffee-expansion {
-  0%,100% { width:25px; transform:translateX(0) }
-  40%,90% { width:100%; transform:translateX(0) }
-  80% { width:25px; transform:translateX(64px) }
+  0%,100% { transform:translateX(0) scaleX(1) }
+  40%,90% { transform:translateX(var(--coffee-wide-shift,0px)) scaleX(var(--coffee-wide-scale,1)) }
+  80% { transform:translateX(var(--coffee-shift)) scaleX(1) }
 }
 @keyframes coffee-rise {
   0% { transform:translate(-50%,0) scale(.4); opacity:0 }
@@ -3110,7 +3121,7 @@ html:has(.coffee-intro[open]) { overflow:hidden }
 .opening-sequence .hero-transition.is-tearing { position:absolute; inset:0 0 auto; height:calc(100svh + var(--opening-travel)) }
 .opening-sequence .is-tearing + .sobre-mi { position:sticky; top:0; margin-top:0; transform:none }
 @media(max-width:768px) { .opening-sequence { --opening-travel:68svh } }
-@media(prefers-reduced-motion:reduce) { .coffee-loader .cup,.coffee-loader .smoke { animation:none } }
+@media(prefers-reduced-motion:reduce) { .coffee-loader :is(.cup-body,.cup-handle,.cup-steam,.smoke) { animation:none } }
 
 .site-header, .site-header.is-scrolled, [data-theme="light"] .site-header.is-scrolled {
   inset: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) auto auto;

@@ -540,6 +540,7 @@
     let activeSet = images;
     let current = 0;
     let opener;
+    let navigationTimer;
 
     function openAt(idx, set, trigger) {
       opener = trigger;
@@ -552,19 +553,21 @@
       lbImg.src = src;
       lbImg.alt = alt;
       if (lbCounter) lbCounter.textContent = `${current + 1} / ${total}`;
-      lightbox.hidden   = false;
-      lbClose?.focus({ preventScroll: true });
-      document.body.style.overflow = 'hidden';
+      if (!lightbox.open) lightbox.showModal();
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => lightbox.classList.add('is-open'));
+        requestAnimationFrame(() => {
+          if (lightbox.open) lightbox.classList.add('is-open');
+        });
       });
     }
 
     function close() {
+      clearTimeout(navigationTimer);
       lightbox.classList.remove('is-open');
-      document.body.style.overflow = '';
+      lightbox.close();
+      lbImg.style.opacity = '';
+      lbImg.style.transform = '';
       opener?.focus({ preventScroll: true });
-      setTimeout(() => { lightbox.hidden = true; }, 450);
     }
 
     function navTo(idx) {
@@ -572,7 +575,8 @@
       if (!total) return;
       lbImg.style.opacity   = '0';
       lbImg.style.transform = 'scale(0.95)';
-      setTimeout(() => {
+      clearTimeout(navigationTimer);
+      navigationTimer = setTimeout(() => {
         current = ((idx % total) + total) % total;
         lbImg.src = activeSet[current].src;
         lbImg.alt = activeSet[current].alt;
@@ -595,13 +599,16 @@
 
     if (lbClose)    lbClose.addEventListener('click', close);
     if (lbBackdrop) lbBackdrop.addEventListener('click', close);
+    lightbox.addEventListener('cancel', event => {
+      event.preventDefault();
+      close();
+    });
 
     if (lbPrev) lbPrev.addEventListener('click', () => navTo(current - 1));
     if (lbNext) lbNext.addEventListener('click', () => navTo(current + 1));
 
     document.addEventListener('keydown', e => {
-      if (lightbox.hidden) return;
-      if (e.key === 'Escape')     close();
+      if (!lightbox.open) return;
       if (e.key === 'ArrowLeft')  navTo(current - 1);
       if (e.key === 'ArrowRight') navTo(current + 1);
     });

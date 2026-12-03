@@ -64,7 +64,11 @@
 MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <dialog class="coffee-intro" aria-label="Cargando la página">
     <div class="coffee-loader" aria-hidden="true">
-      <div class="cup"><div class="cup-handle"></div><div class="smoke one"></div><div class="smoke two"></div><div class="smoke three"></div></div>
+      <div class="cup">
+        <div class="cup-body"></div>
+        <div class="cup-handle"></div>
+        <div class="cup-steam"><div class="smoke one"></div><div class="smoke two"></div><div class="smoke three"></div></div>
+      </div>
       <div class="load">..........................</div>
     </div>
   </dialog>
@@ -193,24 +197,6 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
               <button id="photoNext" type="button" aria-label="Foto siguiente">›</button>
             </div>
           </div>
-        </div>
-
-        <!-- LIGHTBOX -->
-        <div class="lightbox" id="lightbox" aria-modal="true" role="dialog" aria-label="Ver foto ampliada" hidden>
-          <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
-          <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar" type="button">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          </button>
-          <button class="lightbox-prev" id="lightboxPrev" aria-label="Foto anterior" type="button">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <div class="lightbox-img-wrap" id="lightboxImgWrap">
-            <img src="" alt="" class="lightbox-img" id="lightboxImg">
-          </div>
-          <button class="lightbox-next" id="lightboxNext" aria-label="Foto siguiente" type="button">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <div class="lightbox-counter" id="lightboxCounter" aria-hidden="true">1 / 4</div>
         </div>
 
         <!-- Columna texto -->
@@ -713,6 +699,24 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
     </div>
 
   </footer>
+  <!-- LIGHTBOX -->
+  <dialog class="lightbox" id="lightbox" aria-label="Ver foto ampliada">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <button class="lightbox-prev" id="lightboxPrev" aria-label="Foto anterior" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="lightbox-img-wrap" id="lightboxImgWrap">
+      <img src="" alt="" class="lightbox-img" id="lightboxImg">
+    </div>
+    <button class="lightbox-next" id="lightboxNext" aria-label="Foto siguiente" type="button">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="lightbox-counter" id="lightboxCounter" aria-hidden="true">1 / 4</div>
+  </dialog>
+
   <script src="js/carousels.js" defer></script>
   <script src="js/agenda.js" defer></script>
   <script src="js/chapter-motion.js" defer></script>

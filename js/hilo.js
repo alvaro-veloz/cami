@@ -1,4 +1,4 @@
-/* El hilo: una hebra roja que sostienen dos manos en el hero y que
+/* El hilo: una hebra roja que empieza como el vapor del café de la carga, sostienen dos manos en el hero y que
    se desata, con el scroll, a lo largo de las cuatro etapas del proceso.
    En servicios toma una forma distinta para cada tema y en el contacto recorre la ruta real de Ciudad del Este hasta el formulario. */
 (() => {
@@ -228,7 +228,23 @@
 
     const pointer = trackPointer(document.documentElement);
     const TAIL = 90, MIDDLE = 1000, path = new Float32Array((TAIL * 2 + MIDDLE) * 3);
-    let clock = 0, entrance = 0, started = false, lastProgress;
+    const COUNT = TAIL * 2 + MIDDLE, cup = loader?.querySelector('.cup-body');
+    let clock = 0, entrance = 0, lastProgress;
+    let steam = 0, brewStart = 0, rimX = 0, rimY = 0, rise = 0; // steam: cuánto subió el vapor; cero si la carga no se vio aquí.
+
+    // El vapor sube desde la taza y, al terminar la carga, cada punto viaja a su lugar en la portada.
+    function pour() {
+      const travel = clamp(entrance / .72);
+      if (!steam || travel === 1) return;
+      for (let i = 0; i < COUNT; i++) {
+        const t = i / (COUNT - 1), k = i * 3, s = smooth(0, 1, travel * 1.4 - (1 - t) * .4);
+        const curl = Math.sin(t * 10 - clock * 1.7) * .13 * smooth(0, .3, t) + Math.sin(t * 4.3 - clock) * .07 * t;
+        path[k] = mix(rimX + curl * rise, path[k], s);
+        path[k + 1] = mix(rimY - t * rise, path[k + 1], s);
+        path[k + 2] *= s;
+      }
+      soften(path, 0, COUNT, Math.round(46 * Math.sin(Math.PI * travel) ** .7));
+    }
 
     function tear(progress) {
       // Primero se tensa el hilo; la grieta baja y recién entonces se abre.
@@ -247,6 +263,11 @@
       return open;
     }
 
+    const ready = () => loader?.dispatchEvent(new Event('hilo-listo'));
+    if (!stage) ready();
+    // Al recargar más abajo la portada no se ve: no hay vapor que esperar.
+    if (loader?.open) new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) ready(); }).observe(frameBox);
+
     const schedule = loop(frameBox, dt => {
       const still = reduced.matches;
       const travel = intro.offsetHeight - frameBox.offsetHeight;
@@ -254,9 +275,20 @@
       const open = tear(progress);
       if (!stage || !stage.begin()) return;
       clock += dt; pointer.step(dt);
-      if (still) entrance = 1; else if (started) entrance = Math.min(1, entrance + dt / (progress > .02 ? .7 : 2.6));
+      const loading = Boolean(loader?.open) && !loader.classList.contains('is-leaving');
+      const brewing = loading && !still && progress === 0 && !canvas.hidden;
+      if (loading) loader.classList.toggle('con-hilo', brewing);
+      if (still) entrance = 1; else if (!loading) entrance = Math.min(1, entrance + dt / (progress > .02 ? .7 : 2.6));
 
       const { width: w, height: h } = stage;
+      if (brewing) {
+        const box = cup.getBoundingClientRect(), base = canvas.getBoundingClientRect();
+        rimX = box.left + box.width / 2 - base.left; rimY = box.top + 3 - base.top;
+        rise = Math.min(h * .36, rimY * .78); // Reloj real: si el equipo va lento, la espera no se alarga.
+        brewStart ||= performance.now();
+        steam = Math.min(1, (performance.now() - brewStart) / 1250 + .001);
+        if (steam > .92) ready();
+      } else if (loading) { steam = brewStart = 0; ready(); }
       const wide = w > h * .9;
       const size = wide ? Math.min(w * .165, h * .3) : Math.min(w * .36, h * .19);
       const handL = wide ? [w * .335, h * .7] : [w * .45, h * .45];
@@ -289,7 +321,9 @@
         centerY: (handL[1] + handR[1]) / 2 + size * (wide ? .16 : -.08) + pointer.easeY * 8,
         sag: size * .34 * (1 - taut), spin: clock * .16 + pointer.easeX * .5, tilt: .35 + pointer.easeY * .3,
       });
-      stage.drawThread(path, radius, [.86, .16, .2], smooth(.66, 1, progress), smooth(.3, 1, entrance));
+      pour();
+      stage.drawThread(path, radius, [.86, .16, .2], smooth(.66, 1, progress),
+        steam ? mix(smooth(0, 1, steam), 1, smooth(0, .5, entrance)) : loading ? 0 : smooth(.3, 1, entrance));
     });
 
     // «Sobre mí» queda fijo debajo del hero: su enlace va a donde termina la apertura.
@@ -304,9 +338,7 @@
     function syncMotion() { intro.classList.toggle('is-tearing', !reduced.matches); lastProgress = undefined; schedule(); }
     reduced.addEventListener('change', syncMotion);
     syncMotion();
-    const start = () => { started = true; schedule(); };
-    if (loader?.open) loader.addEventListener('close', start, { once: true });
-    else start();
+    loader?.addEventListener('close', schedule, { once: true });
   }
 
   /* ── Servicios ──────────────────────────── */

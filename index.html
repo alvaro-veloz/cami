@@ -48,6 +48,10 @@
   <!-- ═══════════════════════════════════════════
        LIBRERÍAS CDN
   ═══════════════════════════════════════════ -->
+  <!-- El hilo va primero: la carga y la portada no esperan a las librerías externas -->
+  <script src="js/hand-geometry.js" defer></script>
+  <script src="js/hilo.js" defer></script>
+
   <!-- GSAP + ScrollTrigger -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
@@ -65,12 +69,8 @@
 MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <dialog class="coffee-intro" aria-label="Cargando la página">
     <div class="coffee-loader" aria-hidden="true">
-      <div class="cup">
-        <div class="cup-body"></div>
-        <div class="cup-handle"></div>
-        <div class="cup-steam"><div class="smoke one"></div><div class="smoke two"></div><div class="smoke three"></div></div>
-      </div>
-      <div class="load">..........................</div>
+      <div class="cup-handle"></div>
+      <div class="cup-body"></div>
     </div>
   </dialog>
   <script>
@@ -79,27 +79,15 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
       if (!intro.showModal) return;
       intro.showModal();
       const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-      const minimum = delay(matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 6000);
-      const pageLoaded = new Promise(resolve => window.addEventListener('load', resolve, { once:true }));
-      const prepared = new Promise(resolve => document.addEventListener('DOMContentLoaded', async () => {
-        const book = document.querySelector('.appointment-book');
-        const modelReady = new Promise(done => {
-          if (book.loaded || book.hidden) return done();
-          book.addEventListener('load', done, {once:true});
-          book.addEventListener('error', done, {once:true});
-          book.addEventListener('book-unavailable', done, {once:true});
-        });
-        const photos = [...document.querySelectorAll('img[src^="img/"]')];
-        async function decodeBatch() {
-          while (photos.length) await photos.shift().decode().catch(() => {});
-        }
-        await Promise.all([decodeBatch(), decodeBatch(), modelReady, document.fonts.ready, pageLoaded]);
-        resolve();
-      }, {once:true}));
-      Promise.all([minimum, Promise.race([prepared, delay(18000)])]).then(() => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Solo espera lo que la portada necesita: que suba la hebra (js/hilo.js avisa) y su tipografía.
+      // Fotos y libro 3D siguen cargando detrás.
+      const thread = new Promise(resolve => intro.addEventListener('hilo-listo', resolve, { once:true }));
+      const type = document.fonts.load('400 1em Fraunces', 'Cami').catch(() => {});
+      Promise.all([delay(still ? 300 : 1200), Promise.race([Promise.all([thread, type]), delay(3500)])]).then(() => {
         if (!intro.open) return;
         intro.classList.add('is-leaving');
-        setTimeout(() => intro.close(), 300);
+        setTimeout(() => intro.close(), still ? 0 : 400);
       });
       window.addEventListener('pagehide', () => intro.close(), { once:true });
     })();
@@ -744,8 +732,6 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
 
   <script src="js/carousels.js" defer></script>
   <script src="js/agenda.js" defer></script>
-  <script src="js/hand-geometry.js" defer></script>
-  <script src="js/hilo.js" defer></script>
   <script src="js/neuron-geometry.js" defer></script>
   <script src="js/neural-field.js" defer></script>
   <script src="js/script.js" defer></script>

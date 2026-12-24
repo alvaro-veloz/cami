@@ -68,7 +68,7 @@ document.querySelectorAll('#open-agenda, [data-open-agenda]').forEach(trigger =>
 });
 
 const book = document.querySelector('.appointment-book');
-const hideBook = () => { book.hidden = true; book.dispatchEvent(new Event('book-unavailable')); };
+const hideBook = () => { book.hidden = true; };
 book.addEventListener('error', hideBook);
 import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js').catch(hideBook);
 

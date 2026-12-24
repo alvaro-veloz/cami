@@ -1,8 +1,25 @@
 /* ═══════════════════════════════════════════
-   EL HILO — hero, servicios, proceso, galería y contacto
+   EL HILO — carga, hero, servicios, proceso, galería y contacto
 ═══════════════════════════════════════════ */
 :root { --hilo:#E5484D }
 [data-theme="light"] { --hilo:#B4202B }
+
+/* ── Carga: el vapor del café es la hebra que después sostienen las manos ──
+   Taza: From Uiverse.io by esraaabdel-kareem - https://uiverse.io/esraaabdel-kareem/bad-dragonfly-54
+   MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) */
+.coffee-intro { position:fixed; inset:0; max-width:none; max-height:none; width:100%; height:100%; margin:0; padding:0; border:0; background:#09090f; transition:opacity .4s ease }
+.coffee-intro[open] { display:grid; place-items:center }
+.coffee-intro::backdrop { background:transparent }
+.coffee-intro.con-hilo { background:transparent }
+.coffee-intro.is-leaving { opacity:0 }
+html:has(.coffee-intro[open]) { overflow:hidden; scrollbar-gutter:stable; background:#09090f }
+.hero-title, .hero-lema, .site-header, .agenda-launch { transition:opacity .9s ease }
+html:has(.coffee-intro[open]:not(.is-leaving)) :is(.hero-title,.hero-lema,.site-header,.agenda-launch) { opacity:0; transition:none }
+.coffee-loader { position:relative; width:25px; height:18px; translate:-2px 9svh; scale:2.6; isolation:isolate }
+.coffee-loader .cup-body { position:absolute; inset:0; background:#f3ece0; border:1px solid #2e2e2e; border-radius:2px 2px 10px 10px }
+.coffee-loader .cup-body::after { content:""; position:absolute; top:-2px; width:calc(100% - 2px); height:2px; background:#c99a63; border:1px solid #2e2e2ebe; border-radius:50% }
+.coffee-loader .cup-handle { position:absolute; z-index:-1; width:5px; height:10px; background:#f3ece0; border:1px solid #2e2e2e; right:-4px; top:3px; border-radius:2px 10px 20px 2px }
+@media (prefers-reduced-motion:reduce) { .hero-title, .hero-lema, .site-header, .agenda-launch, .coffee-intro { transition:none } }
 
 /* ── Hero: dos mitades de papel y una hebra que las cruza ── */
 .hero-transition { position:relative; z-index:1; pointer-events:none }

@@ -22,38 +22,6 @@
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   /* ─────────────────────────────────────────
-     2. DARK / LIGHT TOGGLE + LUCECITA
-  ───────────────────────────────────────── */
-  (function initTheme() {
-    const root   = document.documentElement;
-    const btn    = document.getElementById('themeToggle');
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-    let stored;
-    try { stored = localStorage.getItem('ph-theme'); } catch { /* Storage is optional. */ }
-    if (stored) root.setAttribute('data-theme', stored);
-
-    function applyTheme(theme) {
-      root.setAttribute('data-theme', theme);
-      if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim();
-      try { localStorage.setItem('ph-theme', theme); } catch { /* Keep the theme for this visit. */ }
-      btn?.setAttribute('aria-pressed', String(theme === 'light'));
-      btn?.setAttribute('aria-label', 'Modo claro');
-
-      const brainSvg = document.querySelector('.logo-brain-svg');
-      if (brainSvg) {
-        brainSvg.style.transition = 'transform 0.3s cubic-bezier(0.16,1,0.3,1)';
-        brainSvg.style.transform  = 'scale(1.2) rotate(-8deg)';
-        setTimeout(() => { brainSvg.style.transform = 'scale(1) rotate(0deg)'; }, 320);
-      }
-    }
-
-    applyTheme(root.getAttribute('data-theme') || 'dark');
-    if (btn) btn.addEventListener('click', () => {
-      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
-  })();
-
-  /* ─────────────────────────────────────────
      5. NAV
   ───────────────────────────────────────── */
   function initNav() {

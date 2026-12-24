@@ -43,7 +43,7 @@
   ═══════════════════════════════════════════ -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet" />
 
   <!-- ═══════════════════════════════════════════
        LIBRERÍAS CDN
@@ -62,6 +62,7 @@
 
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/hilo.css" />
+  <link rel="stylesheet" href="css/clima.css" />
 </head>
 
 <body>
@@ -100,12 +101,6 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
     <nav class="nav-inner" aria-label="Navegación principal">
 
       <div class="nav-controls">
-        <button class="theme-toggle" id="themeToggle" aria-label="Modo claro" aria-pressed="false" type="button">
-          <span class="toggle-track" aria-hidden="true">
-            <span class="toggle-thumb"></span>
-          </span>
-        </button>
-
         <button class="nav-hamburger" id="navHamburger" aria-controls="navMobile" aria-label="Abrir menú" aria-expanded="false" type="button">
           <b class="nav-current" aria-hidden="true"></b>
           <span aria-hidden="true"></span>
@@ -208,14 +203,14 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <!-- ═══════════════════════════════════════════
        SERVICIOS — Filas fullwidth nivel awards
   ═══════════════════════════════════════════ -->
-  <div class="silk-chapter"><div class="neural-field" aria-hidden="true"></div>
+  <div class="silk-chapter">
   <section class="servicios" id="servicios" aria-labelledby="servicios-titulo">
     <div class="container">
       <h2 id="servicios-titulo"><span class="service-question">¿En qué puedo</span> <em>acompañarte?</em></h2>
 
       <div class="service-edition">
         <div class="service-list">
-          <details name="servicio" data-nudo="espiral" open id="servicio-individual">
+          <details name="servicio" data-clima="individual" data-nudo="espiral" open id="servicio-individual">
             <summary>Terapia Individual</summary>
             <div class="service-body">
               <p>Un espacio íntimo y seguro para explorar tus emociones, patrones de pensamiento y heridas del pasado. Trabajamos juntos hacia una vida más plena y auténtica.</p>
@@ -228,7 +223,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
               <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar terapia individual">Agendar sesión</a>
             </div>
           </details>
-          <details name="servicio" data-nudo="enlace" id="servicio-pareja">
+          <details name="servicio" data-clima="pareja" data-nudo="enlace" id="servicio-pareja">
             <summary>Terapia de Pareja</summary>
             <div class="service-body">
               <p>Reconstruir la comunicación, sanar las heridas relacionales y redescubrir la conexión. Un espacio neutral donde ambos son escuchados por igual.</p>
@@ -241,7 +236,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
               <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar terapia de pareja">Agendar sesión</a>
             </div>
           </details>
-          <details name="servicio" data-nudo="ovillo" id="servicio-ansiedad">
+          <details name="servicio" data-clima="ansiedad" data-nudo="ovillo" id="servicio-ansiedad">
             <summary>Manejo de Ansiedad</summary>
             <div class="service-body">
               <p>Aprende a reconocer los patrones que alimentan tu ansiedad y adquiere herramientas reales para regularla. No se trata de eliminar lo que sientes — sino de dejar de temerle.</p>
@@ -254,7 +249,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
               <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar sesión de manejo de ansiedad">Agendar sesión</a>
             </div>
           </details>
-          <details name="servicio" data-nudo="distancia" id="servicio-online">
+          <details name="servicio" data-clima="online" data-nudo="distancia" id="servicio-online">
             <summary>Sesión Online</summary>
             <div class="service-body">
               <p>La distancia no es un obstáculo. Accede al acompañamiento psicológico desde la comodidad de tu hogar, con la misma profundidad y cuidado que la sesión presencial.</p>
@@ -266,28 +261,28 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
               <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Agendar sesión online">Agendar sesión</a>
             </div>
           </details>
-          <details name="servicio" data-nudo="olas" id="servicio-duelo">
+          <details name="servicio" data-clima="duelo" data-nudo="olas" id="servicio-duelo">
             <summary>Acompañamiento en duelo</summary>
             <div class="service-body">
               <p>Un espacio para hablar de una pérdida y explorar cómo sostenerte mientras tu día a día cambia.</p>
               <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Consultar sobre acompañamiento en duelo">Ver agenda</a>
             </div>
           </details>
-          <details name="servicio" data-nudo="flor" id="servicio-autoestima">
+          <details name="servicio" data-clima="autoestima" data-nudo="flor" id="servicio-autoestima">
             <summary>Trabajo de autoestima</summary>
             <div class="service-body">
               <p>Explora cómo te hablas, qué esperas de ti y cómo construir una relación más amable contigo.</p>
               <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Consultar sobre trabajo de autoestima">Ver agenda</a>
             </div>
           </details>
-          <details name="servicio" data-nudo="resorte" id="servicio-estres">
+          <details name="servicio" data-clima="estres" data-nudo="resorte" id="servicio-estres">
             <summary>Manejo del estrés</summary>
             <div class="service-body">
               <p>Identifica qué te está sobrecargando y explora formas de poner límites y recuperar espacio para ti.</p>
               <a class="servicio-reserva" href="#agenda" data-open-agenda aria-label="Consultar sobre manejo del estrés">Ver agenda</a>
             </div>
           </details>
-          <details name="servicio" data-nudo="peso" id="servicio-depresion">
+          <details name="servicio" data-clima="depresion" data-nudo="peso" id="servicio-depresion">
             <summary>Acompañamiento en depresión</summary>
             <div class="service-body">
               <p>Un espacio para hablar de cómo te sientes y explorar apoyos y pasos que puedas dar a tu ritmo.</p>
@@ -663,12 +658,12 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   </dialog>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" defer></script>
+  <script src="js/letras.js" defer></script>
+  <script src="js/clima.js" defer></script>
   <script src="js/costura.js" defer></script>
   <script src="js/colgados.js" defer></script>
   <script src="js/carousels.js" defer></script>
   <script src="js/agenda.js" defer></script>
-  <script src="js/neuron-geometry.js" defer></script>
-  <script src="js/neural-field.js" defer></script>
   <script src="js/script.js" defer></script>
 </body>
 

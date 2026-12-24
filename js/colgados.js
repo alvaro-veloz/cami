@@ -12,7 +12,7 @@
   const pieces = [...section.querySelectorAll('.colgados > li')];
 
   // [x, largo del hilo] de cada pieza, como fracción del ancho y del alto.
-  const WIDE = [[.07, .26], [.19, .10], [.25, .45], [.40, .17], [.505, .05], [.52, .32], [.635, .09], [.72, .46], [.83, .15], [.945, .30]];
+  const WIDE = [[.07, .26], [.19, .10], [.25, .45], [.40, .17], [.488, .05], [.505, .32], [.64, .10], [.72, .46], [.83, .15], [.945, .30]];
   const TALL = [[.72, .435], [.19, .11], [.5, .03], [.5, .15], [.27, .56], [.76, .51], [.81, .11], [.66, .59], [.25, .36], [.74, .36]];
   const STEP = 1000 / 120, ROPE = 26;
 
@@ -51,6 +51,9 @@
       const x = end.x - tie.pointA.x, y = end.y - tie.pointA.y, far = Math.hypot(x, y) || 1, over = far - tie.length;
       // Un hilo tira pero no empuja: flojo no hace fuerza.
       tie.stiffness = over > 0 ? .12 : 0;
+      // Si queda apoyada sobre otra con el hilo flojo, atraviesa y termina de caer.
+      item.stuck = over < -12 && item.body.speed < 1.2 && !grab ? (item.stuck || 0) + STEP : 0;
+      if (item.stuck > 700) { item.body.isSensor = true; item.stuck = 0; }
       // Recién con el hilo tenso empieza a chocar; su propio peso la endereza.
       if (over > 0 && item.body.isSensor && y > 0) item.body.isSensor = false;
       Body.setAngularVelocity(item.body, item.body.angularVelocity - Math.atan2(Math.sin(item.body.angle), Math.cos(item.body.angle)) * .0014);
@@ -100,7 +103,7 @@
   const schedule = hilo.loop(section, dt => {
     if (!engine || !stage.begin()) return;
     if (dropped) for (rest = Math.min(rest + dt * 1000, 60); rest >= STEP; rest -= STEP) step();
-    const dark = document.documentElement.dataset.theme !== 'light', color = dark ? [.88, .17, .21] : [.74, .1, .15];
+    const color = hilo.tinte;
     const thickness = Math.min(2.1, Math.max(1.4, width * .0014));
     drawLine(thickness, color);
     for (const item of items) {

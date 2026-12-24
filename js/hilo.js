@@ -41,6 +41,9 @@
         gl_FragColor=vec4(.96,.92,.86,vLight*(1.-smoothstep(.25,.5,d))); }`,
   };
 
+  // Color vivo de los hilos: js/clima.js lo cambia con cada capítulo.
+  const tinte = [.898, .282, .302];
+
   function createStage(canvas) {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
     if (!gl) return null;
@@ -192,6 +195,7 @@
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = 0; schedule(); }).observe(element);
     document.addEventListener('visibilitychange', () => { previous = 0; schedule(); });
     addEventListener('resize', schedule);
+    addEventListener('clima', schedule);
     reduced.addEventListener('change', schedule);
     return schedule;
   }
@@ -562,8 +566,7 @@
         const rx = x * cy + z * sy, rz = z * cy - x * sy;
         path[k] = w / 2 + rx * size; path[k + 1] = h / 2 + (y * ct - rz * st) * size; path[k + 2] = (y * st + rz * ct) * size;
       }
-      const dark = document.documentElement.dataset.theme !== 'light';
-      stage.drawThread(path, clamp(size * .0135, 1.9, 4), dark ? [.88, .17, .21] : [.74, .1, .15]);
+      stage.drawThread(path, clamp(size * .0135, 1.9, 4), tinte);
     });
 
     function show(name) {
@@ -634,14 +637,13 @@
       lineY = h * (wide ? .4 : .39);
       const slack = Math.min(1, turns);
       const centerX = w * (wide ? .6 : .5);
-      const dark = document.documentElement.dataset.theme !== 'light';
       knot(path, 0, 2200, [-30, lineY + h * .1 * slack], [w + 30, lineY - h * .07 * slack], {
         turns, centerX, centerY: lineY,
         radius: (wide ? Math.min(w * .17, h * .235) : Math.min(w * .32, h * .17)) * mix(.82, 1, smooth(0, 6, turns)),
         sag: h * .03 * slack, spin: clock * .13 + pointer.easeX * .45, tilt: .3 + pointer.easeY * .3,
         wave: pluck * Math.exp(-pluckTime * 2.6) * Math.cos(pluckTime * 34),
       });
-      stage.drawThread(path, wide ? clamp(w * .0026, 3, 4.6) : 2.5, dark ? [.88, .17, .21] : [.74, .1, .15]);
+      stage.drawThread(path, wide ? clamp(w * .0026, 3, 4.6) : 2.5, tinte);
     });
 
     const measure = () => { section.classList.toggle('hilo-story', roomy.matches && !canvas.hidden); schedule(); };
@@ -702,13 +704,12 @@
 
       const tip = Math.round(clamp(eased) * (COUNT - 1)) * 3;
       map.style.setProperty('--trazo', eased > .995 ? '130%' : ((path[tip] - left) / frame.width * 100).toFixed(1) + '%');
-      const dark = document.documentElement.dataset.theme !== 'light';
-      stage.drawThread(path, wide ? clamp(stage.width * .0021, 2.4, 3.6) : 2.2, dark ? [.88, .17, .21] : [.74, .1, .15], 0, eased);
+      stage.drawThread(path, wide ? clamp(stage.width * .0021, 2.4, 3.6) : 2.2, tinte, 0, eased);
     });
   }
 
   // js/costura.js y js/colgados.js dibujan sus hilos con el mismo render.
-  window.hilo = { createStage, loop, trackPointer, soften, clamp, mix, smooth };
+  window.hilo = { tinte, createStage, loop, trackPointer, soften, clamp, mix, smooth };
 
   initHero();
   initServices();

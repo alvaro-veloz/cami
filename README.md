@@ -4,7 +4,7 @@ Landing page para Camila Bento, psicóloga clínica en Ciudad del Este,
 Paraguay. Sitio estático (HTML/CSS/JS), sin build ni dependencias de
 instalación — se sirve directo.
 
-Tipografía editorial (Fraunces + DM Sans), modo claro/oscuro,
+Tipografía editorial (Fraunces + DM Sans), color que cambia por capítulo,
 animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 
 ## Estructura
@@ -31,7 +31,8 @@ animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 
 ## Stack
 
-- HTML5 + CSS3 (variables CSS para tema claro/oscuro)
+- HTML5 + CSS3. El color cambia por capítulo: la paleta está en `js/clima.js` y mueve `--bg`, `--text` y `--hilo`
+- Títulos con letras que reaccionan al cursor (`js/letras.js`)
 - JavaScript vanilla (sin framework)
 - [GSAP](https://gsap.com/) + ScrollTrigger — animaciones de scroll
 - [Matter.js](https://brm.io/matter-js/) — física de las piezas colgadas de «A tu lado»
@@ -42,7 +43,7 @@ animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 ## Características
 
 - «El hilo»: dos manos sostienen una hebra roja en el hero; en el proceso, el nudo se desata con el scroll
-- Modo claro/oscuro persistente (`localStorage`)
+- Fondo, texto e hilos cambian de color con el scroll y con cada tema de Servicios
 - Slider de fotos con lightbox (navegación por teclado, swipe en mobile)
 - Dos carruseles tipo marquee:
   - Especialidades — arrastrable (mouse/touch) con autoplay

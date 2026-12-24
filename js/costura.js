@@ -125,7 +125,7 @@
     // Con la última puntada vuelve el color.
     cloth.style.setProperty('--color', smooth(FINISH - .02, 1, p).toFixed(3));
 
-    const dark = document.documentElement.dataset.theme !== 'light', color = dark ? [.9, .17, .21] : [.76, .1, .15];
+    const color = hilo.tinte;
     const radius = clamp(width * .0032, 1.25, 1.9), reach = clamp(width * .017, 5, 9.5);
     let tip, heading = Math.PI / 2, eye;
     const lead = 26 + width * .05;

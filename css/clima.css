@@ -1,0 +1,83 @@
+/* ═══════════════════════════════════════════
+   EL CLIMA — color por capítulo, letra blanda y composición suelta
+   js/clima.js mueve --bg, --text y --hilo; todo lo demás sale de ahí.
+═══════════════════════════════════════════ */
+:root {
+  --text-soft:color-mix(in srgb,var(--text) 86%,var(--bg)); --text-muted:color-mix(in srgb,var(--text) 68%,var(--bg));
+  --border:color-mix(in srgb,var(--text) 24%,transparent); --border-soft:color-mix(in srgb,var(--text) 12%,transparent);
+  --bg-subtle:var(--bg); --bg-surface:color-mix(in srgb,var(--bg) 90%,var(--text)); --bg-elevated:var(--bg-surface);
+  --accent:var(--text); --accent-light:var(--text); --warm:var(--hilo);
+}
+body { transition:none }
+::selection { background:var(--hilo); color:var(--bg) }
+::-webkit-scrollbar-thumb { background:var(--hilo) }
+.solo-lector { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+
+/* ── Letra: Fraunces blanda y con peso, no de revista ── */
+.hero-title, .hero-lema, .encuentros h2, .colgado-tema, .sobre-mi-nombre, #servicios-titulo, .service-list summary, .proceso .section-title, .proceso .step-title,
+.portrait-poem .portrait-line p, .city-letter h2, .city-letter button, .city-map figcaption span, .footer-signature, .agenda-launch, .agenda-header h2, .agenda-content h3 {
+  font-variation-settings:"SOFT" 100,"WONK" 1 !important;
+}
+.hero-title, .encuentros h2, .sobre-mi-nombre, #servicios-titulo, .proceso.hilo-story .step-title, .city-letter h2 { font-weight:600; letter-spacing:-.05em; word-spacing:.13em }
+.encuentros h2 { font-size:min(20.5vw,40svh) }
+.portrait-poem .portrait-line p { font-weight:700; letter-spacing:-.05em }
+.hero-lema { font-weight:400 }
+.colgado-tema { font-weight:500 }
+.palabra, .letras .letra { display:inline-block !important; margin:0 !important; text-indent:0 }
+.letras > span { margin:0 !important }
+.palabra { white-space:nowrap }
+.letras .letra { translate:0 .7em; rotate:14deg; opacity:0; transform-origin:50% 90%; transition:translate .9s calc(var(--i)*32ms) cubic-bezier(.2,1.5,.4,1),rotate .9s calc(var(--i)*32ms) cubic-bezier(.2,1.5,.4,1),opacity .25s calc(var(--i)*32ms) }
+.letras .letra:nth-child(even) { rotate:-14deg }
+.letras.ya-entro .letra, .hero-title .letra { translate:0 0; rotate:0deg; opacity:1 }
+.hilo-story .step-title.letras .letra { translate:0 .7em; rotate:14deg; opacity:0 }
+.hilo-story .is-current .step-title.letras .letra { translate:0 0; rotate:0deg; opacity:1 }
+#servicios-titulo > *, #servicios-titulo > * > * { animation:none !important }
+
+/* ── Capítulos sin fondo propio: el color es de toda la página ── */
+.servicios, .proceso.hilo-story, .photo-marquee-section, .encuentros, .city-contact, .site-footer { background:none !important }
+.section-title em { color:inherit }
+.encuentros { --papel:#fff1e2 !important; --tinta:#3a0a1e !important }
+
+/* Servicios: los temas caminan por la página */
+.service-list, .service-list details { border:0 }
+.service-list summary { word-spacing:.12em; font-weight:600; letter-spacing:-.045em; font-size:clamp(2.2rem,5vw,5.4rem); padding:.13em 0 .2em }
+.service-list details:not([open]) summary { color:color-mix(in srgb,var(--text) 78%,var(--bg)) }
+@media (min-width:900px) {
+  .service-list details:nth-child(4n+2) { margin-left:4.5vw }
+  .service-list details:nth-child(4n+3) { margin-left:1.6vw }
+  .service-list details:nth-child(4n) { margin-left:7vw }
+}
+
+/* Proceso y contacto */
+.proceso.hilo-story .step-title { font-size:clamp(3rem,9.6vw,10rem) }
+.proceso .step-number { color:var(--text) }
+.city-letter :is(input,select,textarea) { border-bottom-width:2px }
+.city-letter button { font-weight:600 }
+
+/* Cierre: el nombre llena la pantalla */
+.site-footer { border:0 }
+.site-footer .footer-content { max-width:none; min-height:100svh; display:grid; grid-template-rows:1fr auto auto; padding-top:clamp(4rem,9svh,7rem) }
+.site-footer .footer-signature { display:block; align-self:center; font:700 min(27vw,43svh)/.8 var(--font-display); letter-spacing:-.06em }
+.footer-signature > span { display:block }
+.footer-signature span > span:not(.palabra):not(.letra), .footer-signature em { display:block }
+.site-footer .footer-signature em { font-weight:500; text-align:right; padding-right:.06em }
+.site-footer .footer-social { margin:1.5rem 0 1.5rem; justify-content:flex-start }
+.footer-social a { border-color:var(--border) }
+.footer-social a img { opacity:1 }
+.site-footer .footer-bottom, .site-footer .footer-bottom a { color:var(--text) }
+/* El botón de la agenda flota en esa esquina: la firma del estudio no debe quedar debajo */
+@media (min-width:651px) { .site-footer .footer-bottom { padding-right:clamp(7rem,12vw,11rem) } }
+@media (max-width:650px) { .site-footer .footer-content { padding-bottom:7rem } }
+
+/* Agenda */
+.agenda-launch span { padding:.35em .6em .4em; border-radius:2em; color:var(--text); background:var(--bg); -webkit-text-stroke:0; text-shadow:none }
+.agenda-launch:is(:hover,:focus-visible) span { color:var(--text); text-decoration:underline; text-underline-offset:.2em }
+
+@media (max-aspect-ratio:9/10) {
+  .encuentros h2 { font-size:23vw }
+  .portrait-poem .portrait-line p { font-size:10.6vw }
+  .site-footer .footer-signature { font-size:min(32vw,24svh) }
+  .site-footer .footer-social { justify-content:center }
+}
+@media (prefers-reduced-motion:reduce) { .letras .letra { translate:none; rotate:none; opacity:1; transition:none } }
+.proceso.hilo-story { scroll-margin-top:calc(-1 * var(--nav-h)) }

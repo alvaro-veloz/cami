@@ -1,0 +1,432 @@
+/* El hilo: una hebra roja que sostienen dos manos en el hero y que
+   se desata, con el scroll, a lo largo de las cuatro etapas del proceso.
+   En el contacto recorre la ruta real de Ciudad del Este hasta el formulario. */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+  /* ── Render ─────────────────────────────── */
+  const THREAD = {
+    vertex: `attribute vec3 position; attribute vec2 ribbon; uniform vec2 view; varying vec2 vRibbon; varying float vDepth;
+      void main(){ vRibbon=ribbon; vDepth=position.z;
+        gl_Position=vec4(position.x/view.x*2.-1.,1.-position.y/view.y*2.,-position.z/2400.,1.); }`,
+    fragment: `precision highp float; varying vec2 vRibbon; varying float vDepth; uniform vec2 trim; uniform vec3 color; uniform float radius;
+      void main(){
+        if(vRibbon.y<trim.x||vRibbon.y>trim.y) discard;
+        float v=vRibbon.x, body=sqrt(max(0.,1.-v*v));
+        float ply=.5+.5*sin(vRibbon.y/radius*1.15+v*2.4);
+        float light=mix(.34,1.12,body)*mix(.74,1.08,ply)*(1.+clamp(vDepth/420.,-.5,.22));
+        gl_FragColor=vec4(color*light+vec3(.16,.10,.08)*pow(body,6.)*ply,1.); }`,
+  };
+  const HAND = {
+    vertex: `attribute vec3 position; attribute vec3 normal;
+      uniform vec2 view,origin; uniform float size,extent,mirror,angle,yaw,gather,ratio,mask,clock; varying float vLight;
+      void main(){
+        vec3 p=position*extent, n=normal;
+        float seed=fract(sin(dot(position.xy,vec2(127.1,311.7)))*43758.5);
+        p+=n*(1.-gather)*(.25+1.6*seed)+vec3(0.,.012*sin(clock*.9+p.x*2.),0.);
+        mat2 turn=mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw)); p.xz=turn*p.xz; n.xz=turn*n.xz;
+        p.x*=mirror; n.x*=mirror;
+        mat2 roll=mat2(cos(angle),sin(angle),-sin(angle),cos(angle)); p.xy=roll*p.xy; n.xy=roll*n.xy;
+        vec2 at=origin+vec2(p.x,-p.y)*size;
+        gl_Position=vec4(at.x/view.x*2.-1.,1.-at.y/view.y*2.,-(p.z*size-mask*size*.13)/2400.,1.);
+        float rim=1.-abs(n.z), key=max(0.,dot(n,normalize(vec3(-.25*mirror,.8,.45))));
+        float near=exp(-dot(p,p)*7.);
+        vLight=clamp(.32+.75*rim*rim+.85*key*key+near*.4,0.,1.)*gather*smoothstep(-.04,.1,n.z)*(.65+.35*seed);
+        gl_PointSize=(mask>.5 ? size*.07 : (n.z<-.04 ? 0. : 1.7+1.1*seed))*ratio; }`,
+    fragment: `precision mediump float; varying float vLight;
+      void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard;
+        gl_FragColor=vec4(.96,.92,.86,vLight*(1.-smoothstep(.25,.5,d))); }`,
+  };
+
+  function createStage(canvas) {
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+    if (!gl) return null;
+    function build({ vertex, fragment }) {
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+      const uniforms = {};
+      for (let i = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i--;) {
+        const { name } = gl.getActiveUniform(program, i);
+        uniforms[name] = gl.getUniformLocation(program, name);
+      }
+      return { program, uniforms };
+    }
+    const thread = build(THREAD);
+    if (!thread) return null;
+    const threadBuffer = gl.createBuffer();
+    let hand, handBuffer, geometry, strip = new Float32Array(0);
+    const stage = { width: 0, height: 0, ratio: 1 };
+
+    function attribute(program, name, size, type, normalized, stride, offset) {
+      const location = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, size, type, normalized, stride, offset);
+    }
+    stage.loadHands = source => {
+      hand = build(HAND);
+      const binary = atob(source.data), bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      geometry = source; handBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, handBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
+    };
+    stage.begin = () => {
+      stage.ratio = Math.min(devicePixelRatio, 2);
+      stage.width = canvas.clientWidth; stage.height = canvas.clientHeight;
+      const w = Math.round(stage.width * stage.ratio), h = Math.round(stage.height * stage.ratio);
+      if (!w || !h) return false;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      return true;
+    };
+    stage.drawHand = (index, options) => {
+      if (!hand) return;
+      gl.useProgram(hand.program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, handBuffer);
+      attribute(hand.program, 'position', 3, gl.SHORT, true, 10, 0);
+      attribute(hand.program, 'normal', 3, gl.BYTE, true, 10, 6);
+      const u = hand.uniforms;
+      gl.uniform2f(u.view, stage.width, stage.height);
+      gl.uniform2f(u.origin, options.x, options.y);
+      gl.uniform1f(u.extent, geometry.extent); gl.uniform1f(u.ratio, stage.ratio);
+      for (const name of ['size', 'mirror', 'angle', 'yaw', 'gather', 'clock']) gl.uniform1f(u[name], options[name]);
+      const first = index * geometry.points;
+      // Una pasada solo de profundidad hace que la mano sea sólida y no un velo.
+      if (options.gather > .98) {
+        gl.colorMask(false, false, false, false);
+        gl.uniform1f(u.mask, 1); gl.drawArrays(gl.POINTS, first, geometry.points);
+        gl.colorMask(true, true, true, true);
+      }
+      gl.depthMask(false);
+      gl.uniform1f(u.mask, 0); gl.drawArrays(gl.POINTS, first, geometry.points);
+      gl.depthMask(true);
+    };
+    // path: [x, y, z, …] en píxeles CSS. trim: fracción visible de la hebra.
+    stage.drawThread = (path, radius, color, from = 0, to = 1) => {
+      const count = path.length / 3;
+      if (strip.length < count * 10) strip = new Float32Array(count * 10);
+      let length = 0;
+      for (let i = 0; i < count; i++) {
+        const p = i * 3, a = Math.max(0, i - 1) * 3, b = Math.min(count - 1, i + 1) * 3;
+        let nx = path[a + 1] - path[b + 1], ny = path[b] - path[a];
+        const l = Math.hypot(nx, ny) || 1; nx *= radius / l; ny *= radius / l;
+        if (i) length += Math.hypot(path[p] - path[p - 3], path[p + 1] - path[p - 2], path[p + 2] - path[p - 1]);
+        strip.set([path[p] + nx, path[p + 1] + ny, path[p + 2], 1, length,
+          path[p] - nx, path[p + 1] - ny, path[p + 2], -1, length], i * 10);
+      }
+      gl.useProgram(thread.program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, threadBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, strip.subarray(0, count * 10), gl.DYNAMIC_DRAW);
+      attribute(thread.program, 'position', 3, gl.FLOAT, false, 20, 0);
+      attribute(thread.program, 'ribbon', 2, gl.FLOAT, false, 20, 12);
+      gl.uniform2f(thread.uniforms.view, stage.width, stage.height);
+      gl.uniform2f(thread.uniforms.trim, from * length, to * length);
+      gl.uniform1f(thread.uniforms.radius, radius);
+      gl.uniform3fv(thread.uniforms.color, color);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, count * 2);
+    };
+    return stage;
+  }
+
+  /* ── El nudo ────────────────────────────────
+     La hebra va de A a B y en el medio da `turns` vueltas a un ovillo.
+     Bajar las vueltas la desenrolla de verdad: con cero queda una recta. */
+  function knot(out, offset, count, a, b, { turns, radius, centerX, centerY, sag = 0, spin = 0, tilt = 0, wave = 0 }) {
+    const size = radius * Math.min(1, turns * 1.4), hold = Math.min(1, turns * 1.4);
+    const cs = Math.cos(spin), ss = Math.sin(spin), ct = Math.cos(tilt), st = Math.sin(tilt);
+    for (let i = 0; i < count; i++) {
+      const u = i / (count - 1), t = clamp((u - .14) / .72);
+      const inside = smooth(0, .2, t) * smooth(1, .8, t);
+      const turn = Math.PI * 2 * turns * (t - .5);
+      const r = size * (1 + .16 * Math.sin(turn * .61 + 1)) * inside;
+      const p1 = turn * .31, p2 = turn * .17;
+      let x = Math.cos(turn), y = Math.sin(turn), z = 0;
+      [y, z] = [y * Math.cos(p1), y * Math.sin(p1)];
+      [x, z] = [x * Math.cos(p2) + z * Math.sin(p2), z * Math.cos(p2) - x * Math.sin(p2)];
+      [x, z] = [x * cs + z * ss, z * cs - x * ss];
+      [y, z] = [y * ct - z * st, y * st + z * ct];
+      const pull = inside * hold, arc = Math.sin(Math.PI * u), k = (offset + i) * 3;
+      out[k] = mix(mix(a[0], b[0], u), centerX, pull) + x * r;
+      out[k + 1] = mix(mix(a[1], b[1], u) + sag * arc, centerY, pull) + y * r + wave * arc;
+      out[k + 2] = z * r;
+    }
+    soften(out, offset, count, Math.round(count * .011));
+  }
+
+  // Una hebra real no hace esquinas: dos medias móviles redondean los giros cerrados.
+  function soften(out, offset, count, reach) {
+    const span = reach * 2 + 1, line = new Float32Array(count);
+    for (let pass = 0; pass < 2; pass++) for (let axis = 0; axis < 3; axis++) {
+      for (let i = 0; i < count; i++) line[i] = out[(offset + i) * 3 + axis];
+      let sum = 0;
+      for (let i = 0; i < span; i++) sum += line[i];
+      for (let i = reach; i < count - reach; i++) {
+        out[(offset + i) * 3 + axis] = sum / span;
+        if (i + reach + 1 < count) sum += line[i + reach + 1] - line[i - reach];
+      }
+    }
+  }
+
+  function loop(element, draw) {
+    let visible = false, frame = 0, previous = 0;
+    function tick(now) {
+      frame = 0;
+      const dt = previous ? Math.min(now - previous, 60) / 1000 : 0;
+      previous = now;
+      draw(dt);
+      if (!reduced.matches) schedule();
+    }
+    function schedule() { if (visible && !document.hidden && !frame) frame = requestAnimationFrame(tick); }
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = 0; schedule(); }).observe(element);
+    document.addEventListener('visibilitychange', () => { previous = 0; schedule(); });
+    addEventListener('resize', schedule);
+    reduced.addEventListener('change', schedule);
+    return schedule;
+  }
+
+  function trackPointer(element) {
+    const pointer = { x: 0, y: 0, easeX: 0, easeY: 0 };
+    element.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      pointer.x = event.clientX / innerWidth * 2 - 1; pointer.y = event.clientY / innerHeight * 2 - 1;
+    }, { passive: true });
+    pointer.step = dt => {
+      const ease = 1 - Math.exp(-4 * dt);
+      pointer.easeX += (pointer.x - pointer.easeX) * ease; pointer.easeY += (pointer.y - pointer.easeY) * ease;
+    };
+    return pointer;
+  }
+
+  /* ── Hero ───────────────────────────────── */
+  function initHero() {
+    const intro = document.getElementById('inicio');
+    const frameBox = intro.querySelector('.hero-stage');
+    const canvas = intro.querySelector('.hero-hilo');
+    const left = document.getElementById('hero-tear-left'), right = document.getElementById('hero-tear-right');
+    const seam = document.getElementById('hero-tear-seam');
+    const loader = document.querySelector('.coffee-intro');
+    const edge = [[.512, 0], [.519, .09], [.502, .19], [.515, .24], [.492, .37], [.505, .42],
+      [.487, .52], [.507, .61], [.495, .69], [.522, .81], [.51, .9], [.53, 1]];
+    seam.setAttribute('points', edge.map(point => point.join(',')).join(' '));
+
+    const stage = createStage(canvas);
+    if (stage && window.handGeometry) stage.loadHands(window.handGeometry);
+    delete window.handGeometry;
+    canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
+
+    const pointer = trackPointer(document.documentElement);
+    const TAIL = 90, MIDDLE = 1000, path = new Float32Array((TAIL * 2 + MIDDLE) * 3);
+    let clock = 0, entrance = 0, started = false, lastProgress;
+
+    function tear(progress) {
+      // Primero se tensa el hilo; la grieta baja y recién entonces se abre.
+      const drawn = smooth(.08, .34, progress), open = clamp((progress - .3) / .7) ** 1.7;
+      if (progress !== lastProgress) {
+        lastProgress = progress;
+        const gap = y => .002 * clamp((drawn - y) / .08);
+        const outline = side => edge.map(([x, y]) =>
+          (side < 0 ? (x - gap(y)) * (1 - open) : 1 - (1 - x - gap(y)) * (1 - open)).toFixed(5) + ',' + y).join(' ');
+        left.setAttribute('points', `0,0 ${outline(-1)} 0,1`);
+        right.setAttribute('points', `1,0 ${outline(1)} 1,1`);
+        seam.style.clipPath = `inset(0 0 ${(1 - drawn) * 100}% 0)`;
+        intro.style.setProperty('--hero-seam-opacity', 1 - smooth(.3, .42, progress));
+        intro.style.setProperty('--hero-split', (open * 60).toFixed(3) + 'vw');
+      }
+      return open;
+    }
+
+    const schedule = loop(frameBox, dt => {
+      const still = reduced.matches;
+      const travel = intro.offsetHeight - frameBox.offsetHeight;
+      const progress = still ? 0 : clamp(-intro.getBoundingClientRect().top / Math.max(1, travel));
+      const open = tear(progress);
+      if (!stage || !stage.begin()) return;
+      clock += dt; pointer.step(dt);
+      if (still) entrance = 1; else if (started) entrance = Math.min(1, entrance + dt / (progress > .02 ? .7 : 2.6));
+
+      const { width: w, height: h } = stage;
+      const wide = w > h * .9;
+      const size = wide ? Math.min(w * .165, h * .3) : Math.min(w * .36, h * .19);
+      const handL = wide ? [w * .335, h * .7] : [w * .45, h * .45];
+      const handR = wide ? [w * .665, h * .62] : [w * .57, h * .76];
+      const breath = still ? 0 : Math.sin(clock * .7) * size * .025;
+      const away = open * (Math.max(handL[0], w - handR[0]) + size * 1.1);
+      const taut = smooth(0, .3, progress);
+      handL[0] -= away + taut * size * .12; handR[0] += away + taut * size * .12;
+      handL[1] += breath; handR[1] -= breath;
+
+      const gather = smooth(0, .62, entrance);
+      const hand = { size, gather, clock: still ? 0 : clock, yaw: pointer.easeX * .16 };
+      if (gather > 0) {
+        stage.drawHand(0, { ...hand, x: handL[0], y: handL[1], mirror: 1, angle: (wide ? .16 : .1) + pointer.easeY * -.03 });
+        stage.drawHand(1, { ...hand, x: handR[0], y: handR[1], mirror: -1, angle: (wide ? -.1 : -.14) + pointer.easeY * .03 });
+      }
+
+      const radius = wide ? clamp(w * .0021, 2.2, 3.6) : 2;
+      for (let i = 0; i < TAIL; i++) {
+        const t = i / (TAIL - 1), sway = Math.sin(t * 5 + clock * .5) * size * .07 * Math.sin(Math.PI * t);
+        // En vertical la punta izquierda sale por el costado para no cruzar la frase.
+        if (wide) path.set([handL[0] - size * .22 * (1 - t) ** 1.6 + sway, mix(h + 40, handL[1], t), 0], i * 3);
+        else path.set([mix(-30, handL[0], t), handL[1] + size * 1.15 * (1 - t) ** .6 * (1 - t * .3) + sway, 0], i * 3);
+        path.set([handR[0] + size * .22 * t ** 1.6 - sway, mix(handR[1], h + 40, t), 0], (TAIL + MIDDLE + i) * 3);
+      }
+      knot(path, TAIL, MIDDLE, handL, handR, {
+        turns: 4.6 * (1 - taut) ** 1.35,
+        radius: wide ? Math.min(w * .062, h * .115) : Math.min(w * .15, h * .075),
+        centerX: (handL[0] + handR[0]) / 2 + pointer.easeX * 10,
+        centerY: (handL[1] + handR[1]) / 2 + size * (wide ? .16 : -.08) + pointer.easeY * 8,
+        sag: size * .34 * (1 - taut), spin: clock * .16 + pointer.easeX * .5, tilt: .35 + pointer.easeY * .3,
+      });
+      stage.drawThread(path, radius, [.86, .16, .2], smooth(.66, 1, progress), smooth(.3, 1, entrance));
+    });
+
+    // «Sobre mí» queda fijo debajo del hero: su enlace va a donde termina la apertura.
+    document.addEventListener('click', event => {
+      if (reduced.matches || !event.target.closest('a[href="#sobre-mi"]')) return;
+      event.preventDefault();
+      const top = intro.getBoundingClientRect().top + scrollY + intro.offsetHeight - frameBox.offsetHeight;
+      scrollTo({ top, behavior: 'smooth' });
+      document.getElementById('sobre-mi').focus({ preventScroll: true });
+    });
+
+    function syncMotion() { intro.classList.toggle('is-tearing', !reduced.matches); lastProgress = undefined; schedule(); }
+    reduced.addEventListener('change', syncMotion);
+    syncMotion();
+    const start = () => { started = true; schedule(); };
+    if (loader?.open) loader.addEventListener('close', start, { once: true });
+    else start();
+  }
+
+  /* ── Proceso ────────────────────────────── */
+  function initProcess() {
+    const section = document.getElementById('proceso');
+    const canvas = section.querySelector('.proceso-hilo');
+    const steps = [...section.querySelectorAll('.proceso-step')];
+    const roomy = matchMedia('(min-height: 540px) and (prefers-reduced-motion: no-preference)');
+    const stage = createStage(canvas);
+    if (!stage) return;
+
+    const pointer = trackPointer(section);
+    const path = new Float32Array(2200 * 3);
+    const turnsAt = [8.5, 3.6, 1.05, 0];
+    let clock = 0, eased, active = -1, lineY = 0, lastY = null, pluck = 0, pluckTime = 0, loose = 1;
+
+    section.addEventListener('pointermove', event => {
+      const y = event.clientY;
+      // Con la hebra ya tensa, cruzarla con el cursor la hace vibrar.
+      if (lastY !== null && loose < .2 && (lastY - lineY) * (y - lineY) < 0) {
+        pluck = clamp(y - lastY, -34, 34); pluckTime = 0;
+      }
+      lastY = y;
+    }, { passive: true });
+    section.addEventListener('pointerleave', () => { lastY = null; });
+
+    const schedule = loop(section, dt => {
+      if (!section.classList.contains('hilo-story') || !stage.begin()) return;
+      const travel = section.offsetHeight - innerHeight;
+      const progress = clamp(-section.getBoundingClientRect().top / Math.max(1, travel));
+      eased = eased === undefined ? progress : eased + (progress - eased) * (1 - Math.exp(-9 * dt));
+      clock += dt; pluckTime += dt; pointer.step(dt);
+
+      const chapter = clamp(progress * 1.08) * 3.999, current = Math.floor(chapter);
+      if (current !== active) {
+        active = current;
+        steps.forEach((step, i) => { step.classList.toggle('is-current', i === active); step.classList.toggle('is-past', i < active); });
+      }
+      const place = clamp(eased * 1.12) * 3, from = Math.min(2, Math.floor(place));
+      const turns = mix(turnsAt[from], turnsAt[from + 1], smooth(.12, .95, place - from));
+      loose = turns;
+
+      const { width: w, height: h } = stage, wide = w > 768;
+      lineY = h * (wide ? .4 : .39);
+      const slack = Math.min(1, turns);
+      const centerX = w * (wide ? .6 : .5);
+      const dark = document.documentElement.dataset.theme !== 'light';
+      knot(path, 0, 2200, [-30, lineY + h * .1 * slack], [w + 30, lineY - h * .07 * slack], {
+        turns, centerX, centerY: lineY,
+        radius: (wide ? Math.min(w * .17, h * .235) : Math.min(w * .32, h * .17)) * mix(.82, 1, smooth(0, 6, turns)),
+        sag: h * .03 * slack, spin: clock * .13 + pointer.easeX * .45, tilt: .3 + pointer.easeY * .3,
+        wave: pluck * Math.exp(-pluckTime * 2.6) * Math.cos(pluckTime * 34),
+      });
+      stage.drawThread(path, wide ? clamp(w * .0026, 3, 4.6) : 2.5, dark ? [.88, .17, .21] : [.74, .1, .15]);
+    });
+
+    const measure = () => { section.classList.toggle('hilo-story', roomy.matches && !canvas.hidden); schedule(); };
+    canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; measure(); });
+    roomy.addEventListener('change', measure);
+    measure();
+  }
+
+  /* ── Contacto ───────────────────────────── */
+  function initContact() {
+    const section = document.getElementById('contacto');
+    const canvas = section.querySelector('.contacto-hilo');
+    const map = section.querySelector('.city-map svg');
+    const title = document.getElementById('contacto-titulo');
+    const route = map.dataset.ruta.split(' ').map(pair => pair.split(',').map(Number));
+    const stage = createStage(canvas);
+    if (!stage) return;
+    canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; map.style.removeProperty('--trazo'); });
+
+    const COUNT = 900, path = new Float32Array(COUNT * 3);
+    let eased, clock = 0;
+
+    // Reparte puntos a distancia pareja sobre una línea quebrada.
+    function resample(points) {
+      const lengths = [0];
+      for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+      let k = 1;
+      for (let i = 0; i < COUNT; i++) {
+        const at = lengths.at(-1) * i / (COUNT - 1);
+        while (k < points.length - 1 && lengths[k] < at) k++;
+        const t = (at - lengths[k - 1]) / (lengths[k] - lengths[k - 1] || 1), a = points[k - 1], b = points[k];
+        path[i * 3] = mix(a[0], b[0], t); path[i * 3 + 1] = mix(a[1], b[1], t); path[i * 3 + 2] = 0;
+      }
+    }
+
+    loop(section, dt => {
+      if (!stage.begin()) return;
+      const box = section.getBoundingClientRect(), frame = map.getBoundingClientRect(), text = title.getBoundingClientRect();
+      const wide = text.left > frame.right - 40;
+      // Se completa cuando el mapa ya está centrado, sin depender del alto de la sección.
+      const target = reduced.matches ? 1 : clamp((innerHeight * .8 - frame.top) / (innerHeight * .8 - Math.max(innerHeight * .16, (innerHeight - frame.height) * .5)));
+      eased = eased === undefined || reduced.matches ? target : eased + (target - eased) * (1 - Math.exp(-5 * dt));
+      if (!reduced.matches) clock += dt;
+
+      const zoom = frame.width / 1000, left = frame.left - box.left, top = frame.top - box.top;
+      const points = route.map(([x, y]) => [left + x * zoom, top + y * zoom]);
+      points.unshift([-40, points[0][1] - 14]);
+      const bridge = points.at(-1);
+      if (wide) {
+        // Cruza el puente, subraya «con calma» y termina en un rulo junto al título.
+        const x0 = text.left - box.left, y0 = text.bottom - box.top + 16, x1 = x0 + text.width * 1.07, r = clamp(text.width * .07, 18, 28);
+        for (let i = 1; i <= 40; i++) { const t = i / 40; points.push([mix(bridge[0], x0, t), mix(bridge[1], y0, t * t * (3 - 2 * t))]); }
+        for (let i = 1; i <= 40; i++) { const t = i / 40; points.push([mix(x0, x1, t), y0 + Math.sin(t * 6.28 + clock * .6) * 3 * Math.sin(Math.PI * t)]); }
+        for (let i = 1; i <= 30; i++) { const a = i / 30 * 6.6; points.push([x1 + Math.sin(a) * r * 1.15 + i * 1.6, y0 - (1 - Math.cos(a)) * r]); }
+      } else points.push([stage.width + 40, bridge[1] - 10]);
+      resample(points);
+      soften(path, 0, COUNT, 5);
+
+      const tip = Math.round(clamp(eased) * (COUNT - 1)) * 3;
+      map.style.setProperty('--trazo', eased > .995 ? '130%' : ((path[tip] - left) / frame.width * 100).toFixed(1) + '%');
+      const dark = document.documentElement.dataset.theme !== 'light';
+      stage.drawThread(path, wide ? clamp(stage.width * .0021, 2.4, 3.6) : 2.2, dark ? [.88, .17, .21] : [.74, .1, .15], 0, eased);
+    });
+  }
+
+  initHero();
+  initProcess();
+  initContact();
+})();

@@ -57,6 +57,7 @@
   <script src="js/lottie-data.js" defer></script>
 
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/hilo.css" />
 </head>
 
 <body>
@@ -107,7 +108,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <!-- ═══════════════════════════════════════════
        NAVEGACIÓN
   ═══════════════════════════════════════════ -->
-  <header class="site-header" id="siteHeader" role="banner" hidden>
+  <header class="site-header" id="siteHeader" role="banner">
     <nav class="nav-inner" aria-label="Navegación principal">
 
       <div class="nav-controls">
@@ -139,7 +140,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   </header>
 
   <!-- ═══════════════════════════════════════════
-       HERO - Spline 3D
+       HERO — El hilo
   ═══════════════════════════════════════════ -->
   <div class="opening-sequence">
   <section class="hero-transition" id="inicio" aria-labelledby="heroTitle">
@@ -154,16 +155,12 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
         <polyline id="hero-tear-seam" vector-effect="non-scaling-stroke"></polyline>
       </svg>
       <div class="hero">
-        <iframe
-          class="hero-spline"
-          src="https://my.spline.design/particleshandwithalan-TYf8OcSRXKPzd7m1Lp195ohC/"
-          title="Escena 3D de manos"
-          tabindex="-1"
-        ></iframe>
         <h1 class="hero-title" id="heroTitle">
           <span class="hero-title-words"><span>Cami</span> <span>Bento</span></span>
         </h1>
+        <p class="hero-lema">Todo nudo tiene por dónde empezar.</p>
       </div>
+      <canvas class="hero-hilo" aria-hidden="true"></canvas>
     </div>
   </section>
 
@@ -362,7 +359,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   </section>
 
   <!-- ═══════════════════════════════════════════
-       PROCESO — Cómo trabajo (horizontal scroll)
+       PROCESO — El nudo se desata
   ═══════════════════════════════════════════ -->
   <section class="proceso" id="proceso" aria-labelledby="proceso-titulo">
     <!-- Corazón decorativo de fondo (solo mobile) -->
@@ -384,6 +381,8 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
              Para activarla: pegá el link .json en data-lottie-src. -->
         <div class="proceso-lottie" id="procesoLottie" data-lottie-src="" aria-hidden="true"></div>
       </div>
+
+      <canvas class="proceso-hilo" aria-hidden="true"></canvas>
 
       <div class="proceso-steps" role="list">
 
@@ -654,7 +653,11 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
     </div>
   </dialog>
   <section class="city-contact" id="contacto" aria-labelledby="contacto-titulo">
-    <img class="city-contact-art" src="img/ciudad-del-este.jpg" alt="Ciudad del Este, Paraguay" width="1300" height="1295" decoding="async" />
+    <figure class="city-map">
+      <svg viewBox="0 0 1000 1139" role="img" aria-label="Mapa de Ciudad del Este, con la ruta que llega al Puente de la Amistad" data-ruta="-59,365 196,384 273,392 470,467 625,521 652,528 670,528 708,518 741,513 907,513"><use href="img/ciudad-del-este.svg#mapa"/></svg>
+      <figcaption><span>Ciudad del Este, Paraguay</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Mapa © OpenStreetMap</a></figcaption>
+    </figure>
+    <canvas class="contacto-hilo" aria-hidden="true"></canvas>
     <form class="city-letter">
       <h2 id="contacto-titulo"><span>Te leo,</span> <span>con calma.</span></h2>
       <label>¿Cómo te llamas?<input autocomplete="given-name" id="contact-name" maxlength="80" required></label>
@@ -719,7 +722,8 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
 
   <script src="js/carousels.js" defer></script>
   <script src="js/agenda.js" defer></script>
-  <script src="js/chapter-motion.js" defer></script>
+  <script src="js/hand-geometry.js" defer></script>
+  <script src="js/hilo.js" defer></script>
   <script src="js/neuron-geometry.js" defer></script>
   <script src="js/neural-field.js" defer></script>
   <script src="js/script.js" defer></script>

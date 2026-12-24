@@ -58,14 +58,11 @@
   ───────────────────────────────────────── */
   function initNav() {
     const header    = document.getElementById('siteHeader');
-    const about     = document.getElementById('sobre-mi');
     const hamburger = document.getElementById('navHamburger');
     const mobile    = document.getElementById('navMobile');
 
     if (header) {
       const syncHeader = () => {
-        const navOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-        header.hidden = Boolean(about && document.querySelector('.hero-transition').getBoundingClientRect().bottom > (document.querySelector('.hero-transition.is-tearing .hero-stage')?.offsetHeight || 0) + Math.ceil(navOffset));
         header.classList.toggle('is-scrolled', window.scrollY > 40);
       };
 
@@ -92,88 +89,6 @@
         if(e.key==='Escape' && mobile.classList.contains('is-open')) {setMenu(false); hamburger.focus();}
       });
     }
-  }
-
-  function initHeroTear() {
-    const intro = document.getElementById('inicio');
-    const about = document.getElementById('sobre-mi');
-    const left = document.getElementById('hero-tear-left');
-    const right = document.getElementById('hero-tear-right');
-    const seam = document.getElementById('hero-tear-seam');
-    const loader = document.querySelector('.coffee-intro');
-    if (!intro || !about || !left || !right || !seam || !CSS.supports('clip-path', 'url(#hero-tear-clip)')) return;
-
-    const edge = [
-      [0.512, 0], [0.519, 0.09], [0.502, 0.19], [0.515, 0.24],
-      [0.492, 0.37], [0.505, 0.42], [0.487, 0.52], [0.507, 0.61],
-      [0.495, 0.69], [0.522, 0.81], [0.51, 0.9], [0.53, 1],
-    ];
-    seam.setAttribute('points', edge.map(point => point.join(',')).join(' '));
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame;
-    let lastProgress;
-    let drawn = 0;
-    let drawingStarted;
-
-    function render(now) {
-      frame = undefined;
-      if (reducedMotion.matches) return;
-
-      const top = intro.getBoundingClientRect().top;
-      const travel = intro.offsetHeight - intro.querySelector('.hero-stage').offsetHeight;
-      const progress = Math.min(1, Math.max(0, -top / Math.max(1, travel)));
-      const previousDrawn = drawn;
-      if (progress > .02) drawn = 1;
-      else if (drawingStarted !== undefined && drawn < 1) {
-        const elapsed = Math.min(1, Math.max(0, (now - drawingStarted) / 1050));
-        drawn = elapsed * elapsed * (3 - 2 * elapsed);
-      }
-      if (drawn < 1 && drawingStarted !== undefined) scheduleRender();
-      if (progress === lastProgress && drawn === previousDrawn) return;
-      lastProgress = progress;
-      seam.style.clipPath = 'inset(0 0 ' + ((1 - drawn) * 100) + '% 0)';
-      const crackWidth = y => .002 * Math.min(1, Math.max(0, (drawn - y) / .08));
-
-      // Add vertices at the tip and at the start of its taper.
-      const crackEdge = drawn === 0 || drawn === 1 ? edge : edge.flatMap(([x, y], index) => {
-        const next = edge[index + 1];
-        if (!next) return [[x, y]];
-        const [nextX, nextY] = next;
-        const taper = [drawn - .08, drawn]
-          .filter(point => point > y && point < nextY)
-          .map(point => [x + (nextX - x) * (point - y) / (nextY - y), point]);
-        return [[x, y], ...taper];
-      });
-      const closed = 1 - progress ** 1.8;
-      const leftEdge = crackEdge.map(([x, y]) => `${((x - crackWidth(y)) * closed).toFixed(5)},${y}`).join(' ');
-      const rightEdge = crackEdge.map(([x, y]) => `${(1 - (1 - x - crackWidth(y)) * closed).toFixed(5)},${y}`).join(' ');
-      left.setAttribute('points', `0,0 ${leftEdge} 0,1`);
-      right.setAttribute('points', `1,0 ${rightEdge} 1,1`);
-      intro.style.setProperty('--hero-seam-opacity', Math.max(0, 1 - progress * 5));
-      intro.style.setProperty('--hero-title-opacity', Math.min(1, progress * 7, (1 - progress) * 3));
-    }
-
-    const scheduleRender = () => { frame ??= requestAnimationFrame(render); };
-    function syncMotionPreference() {
-      intro.classList.toggle('is-tearing', !reducedMotion.matches);
-      lastProgress = undefined;
-      scheduleRender();
-    }
-
-    function startDrawing() {
-      if (reducedMotion.matches) drawn = 1;
-      drawingStarted = performance.now();
-      scheduleRender();
-    }
-
-    syncMotionPreference();
-    if (loader?.open) loader.addEventListener('close', startDrawing, {once:true});
-    else startDrawing();
-    window.addEventListener('scroll', scheduleRender, { passive: true });
-    window.addEventListener('resize', scheduleRender);
-    window.addEventListener('pageshow', scheduleRender);
-    reducedMotion.addEventListener('change', syncMotionPreference);
   }
 
   /* ─────────────────────────────────────────
@@ -325,7 +240,9 @@
     function update() {
       frame = 0;
       const line = innerHeight * .4;
-      const section = sections.filter(item=>item.getBoundingClientRect().top <= line).pop() || sections[0];
+      // El hero cubre a «Sobre mí» hasta que la grieta termina de abrirse.
+      const heroCovers = sections[0].getBoundingClientRect().bottom > innerHeight * 1.35;
+      const section = heroCovers ? sections[0] : sections.filter(item=>item.getBoundingClientRect().top <= line).pop() || sections[0];
       if(section===current)return;
       current=section;
       currentLabel.textContent = links.find(link => link.hash === '#' + section.id)?.textContent ?? '';
@@ -684,7 +601,6 @@
   }
 
   function main() {
-    initHeroTear();
     initEncuentros();
 
     const aboutCopy = document.querySelector('.sobre-mi-presentacion');

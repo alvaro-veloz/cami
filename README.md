@@ -35,11 +35,12 @@ animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 - JavaScript vanilla (sin framework)
 - [GSAP](https://gsap.com/) + ScrollTrigger — animaciones de scroll
 - [lottie-web](https://github.com/airbnb/lottie-web) — animaciones `.json`
-- Modelo 3D embebido vía [Spline](https://spline.design/)
+- WebGL propio para el hero y el proceso (`js/hilo.js`). Las manos se generan con `node tools/build-hands.mjs`
+- Mapa del contacto generado con `tools/build-map.mjs` a partir de datos de OpenStreetMap (ODbL, requiere atribución)
 
 ## Características
 
-- Hero con modelo 3D interactivo, con carga diferida (`IntersectionObserver`)
+- «El hilo»: dos manos sostienen una hebra roja en el hero; en el proceso, el nudo se desata con el scroll
 - Modo claro/oscuro persistente (`localStorage`)
 - Slider de fotos con lightbox (navegación por teclado, swipe en mobile)
 - Dos carruseles tipo marquee:

@@ -642,7 +642,6 @@ button {
 .sobre-cta:hover { color: var(--accent-light); }
 
 @media (min-width: 769px) {
-  .sobre-mi .photo-wheel-stage { clip-path: inset(-2rem 0 -2rem -2rem); }
   .sobre-mi-identidad { position: relative; }
   .sobre-mi-nombre { text-indent: calc(-1 * var(--sobre-mi-gap) - 0.16em); }
   .sobre-mi-nombre span + span { text-indent: 0; }
@@ -654,113 +653,6 @@ button {
 }
 
 /* A tu lado */
-.encuentros {
-  padding-block: clamp(3rem, 6vw, 5rem);
-}
-
-.encuentros-composicion { text-align: center; }
-
-.encuentros h2 {
-  font: 400 clamp(2.5rem, 5vw, 4rem) / 1 var(--font-display);
-  letter-spacing: -0.055em;
-}
-
-.encuentros-marco {
-  display: grid;
-  grid-template-columns: minmax(8.5rem, 10rem) minmax(0, 36rem) minmax(8.5rem, 10rem);
-  gap: clamp(0.8rem, 2vw, 1.75rem);
-  justify-content: center;
-  align-items: center;
-  margin-top: clamp(1.6rem, 3vw, 2.5rem);
-}
-
-.encuentros-tarjetas {
-  display: grid;
-  gap: 0.45rem;
-}
-
-.encuentros-tarjeta {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.85rem;
-  padding: 0.4rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  color: var(--text-soft);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.2;
-  text-align: start;
-}
-
-.encuentros-tarjeta svg { width: 1.5rem; height: 1.5rem; color: var(--warm); }
-
-.encuentros-fila {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.45rem, 2vw, 1.5rem);
-  max-width: 36rem;
-}
-
-@media (max-width: 720px) {
-  .encuentros-marco { grid-template-columns: minmax(0, 36rem); }
-  .encuentros-tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .encuentros-tarjeta {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    justify-items: center;
-    gap: 0.15rem;
-    padding: 0.45rem 0.2rem;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-}
-
-.encuentros-foto {
-  --giro: -4deg;
-  margin: 0;
-  min-width: 0;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 0.4rem;
-  background: var(--bg-subtle);
-}
-
-.encuentros-foto:nth-child(even) { --giro: 4deg; }
-
-.encuentros-foto img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.encuentros-foto--manos img { object-position: 50% 59%; }
-.encuentros-foto--sonrisa img { object-position: 50% 35%; }
-.encuentros-foto--notas img { object-position: 50% 32%; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .encuentros-fila.is-bouncing .encuentros-foto {
-    animation: encuentros-salto 5s cubic-bezier(0.33, 0, 0.25, 1) infinite both;
-    transform-origin: center bottom;
-  }
-
-  .encuentros-fila.is-bouncing .encuentros-foto:nth-child(2) { animation-delay: 0.1s; }
-  .encuentros-fila.is-bouncing .encuentros-foto:nth-child(3) { animation-delay: 0.2s; }
-  .encuentros-fila.is-bouncing .encuentros-foto:nth-child(4) { animation-delay: 0.3s; }
-
-  @keyframes encuentros-salto {
-    0%, 15.6%, 100% { transform: none; }
-    2% { transform: scale(1.035, 0.95); }
-    6.4% { transform: translateY(-12%) rotate(var(--giro)); }
-    10.8% { transform: scale(1.03, 0.96); }
-    13.1% { transform: translateY(-3%) rotate(calc(var(--giro) / 3)); }
-  }
-}
-
 /* Servicios */
 .servicios {
   padding-block: clamp(3.75rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem);
@@ -1703,83 +1595,8 @@ a.contacto-value:hover {
 }
 
 /* ═══════════════════════════════════════════
-   PHOTO WHEEL + LIGHTBOX
+   LIGHTBOX
 ═══════════════════════════════════════════ */
-
-.photo-wheel-stage {
-  position: relative;
-  height: clamp(18rem, 40vw, 34rem);
-  isolation: isolate;
-}
-
-.photo-wheel.is-ready .photo-wheel-stage {
-  cursor: grab;
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-}
-
-.photo-wheel.is-dragging .photo-wheel-stage { cursor: grabbing; }
-
-.photo-slide {
-  position: absolute;
-  inset: 3% auto auto 50%;
-  width: 57%;
-  height: 84%;
-  overflow: hidden;
-  border-radius: 0.25rem;
-  background: var(--bg-surface);
-  box-shadow: 0 1.1rem 2.6rem rgba(0, 0, 0, 0.22);
-  transform: translateX(-50%);
-}
-
-.photo-wheel:not(.is-ready) .photo-slide:not(:first-child) { display: none; }
-.photo-wheel.is-ready .photo-slide { cursor: inherit; }
-.photo-wheel.is-moving .photo-slide { will-change: transform, opacity; }
-
-.photo-slide .photo-real {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 42%;
-  pointer-events: none;
-}
-
-.photo-wheel-controls:not([hidden]) {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 15rem) 44px;
-  justify-content: center;
-  align-items: center;
-  gap: 0.75rem;
-  text-align: center;
-}
-
-.photo-wheel-controls p {
-  color: var(--text-soft);
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 2vw, 1.35rem);
-  line-height: 1.25;
-}
-
-.photo-wheel-controls button {
-  min-height: 44px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  color: var(--text);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-
-.photo-wheel-controls button:hover { background: var(--bg-surface); }
-.photo-slide:focus-visible,
-.photo-wheel-controls button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
-@media (max-width: 768px) {
-  .photo-wheel-stage { height: clamp(17rem, 84vw, 27rem); }
-  .photo-slide { width: 62%; }
-}
 
 .lightbox {
   position: fixed;
@@ -2957,7 +2774,7 @@ html { background: var(--bg); }
 
 @media (max-width: 768px) {
   .sobre-mi { padding-block: max(4.5rem, calc(env(safe-area-inset-top, 0px) + 2rem)) 1.75rem; }
-  .encuentros, .servicios, .proceso { padding-block: 1.75rem; }
+  .servicios, .proceso { padding-block: 1.75rem; }
   .servicios #servicios-titulo { margin-bottom: 1rem; }
   .proceso .container { gap: 1.25rem; }
   .proceso .proceso-step { padding-block: 1.1rem; }

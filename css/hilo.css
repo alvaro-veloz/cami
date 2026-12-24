@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════
-   EL HILO — carga, hero, servicios, proceso, galería y contacto
+   EL HILO — carga, hero, sobre mí, a tu lado, servicios, proceso, galería y contacto
 ═══════════════════════════════════════════ */
 :root { --hilo:#E5484D }
 [data-theme="light"] { --hilo:#B4202B }
@@ -41,11 +41,23 @@ html:has(.coffee-intro[open]:not(.is-leaving)) :is(.hero-title,.hero-lema,.site-
   position:absolute; left:clamp(1.5rem,4.4vw,5rem); bottom:clamp(1.75rem,5svh,3.5rem);
   max-width:15ch; font:300 clamp(1.3rem,1.9vw,2rem)/1.16 var(--font-display); letter-spacing:-.02em; text-wrap:balance;
 }
+/* Invitación a tirar del hilo: se va al primer intento */
+.hero-pista { position:absolute; left:50%; bottom:clamp(1.75rem,5svh,3.5rem); margin:0; translate:-50% .5rem; font:400 1rem/1.3 var(--font-body); color:#f3ece0; opacity:0; transition:opacity .8s ease,translate .8s var(--ease) }
+.hilo-suelto:not(.hilo-probado) .hero-pista { opacity:.8; translate:-50% 0 }
+@media (max-aspect-ratio:9/10) {
+  .hero-pista { left:clamp(1.5rem,4.4vw,5rem); bottom:calc(100lvh - 100svh + 7.6rem); translate:0 .5rem }
+  .hilo-suelto:not(.hilo-probado) .hero-pista { translate:0 0 }
+}
+/* Con la portada cerrada, el carrusel que queda debajo no debe captar el cursor */
+.hilo-suelto + .sobre-mi, .hilo-suelto + .sobre-mi * { pointer-events:none }
+html.hilo-cerca, html.hilo-cerca * { cursor:grab !important }
+html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select:none !important; -webkit-user-select:none !important }
 .hero-transition.is-tearing .hero-stage { position:sticky; top:0 }
 .hero-transition.is-tearing .hero { clip-path:url(#hero-tear-clip) }
 .hero-transition.is-tearing .hero-tear { opacity:var(--hero-seam-opacity,1) }
 .opening-sequence { position:relative; --opening-travel:130svh }
-.opening-sequence:has(.is-tearing)::after { content:''; display:block; height:var(--opening-travel) }
+.opening-sequence:has(.is-tearing)::after { content:''; display:block; height:calc(var(--opening-travel) + var(--sew-travel,0svh)) }
+.opening-sequence:has(.con-costura) { --sew-travel:190svh }
 .opening-sequence .hero-transition.is-tearing { position:absolute; inset:0 0 auto; height:calc(var(--hero-viewport,100svh) + var(--opening-travel)) }
 .opening-sequence .is-tearing + .sobre-mi { position:sticky; top:0 }
 
@@ -57,6 +69,61 @@ html:has(.coffee-intro[open]:not(.is-leaving)) :is(.hero-title,.hero-lema,.site-
   .hero-title-words { flex-direction:column }
   .hero-title-words > :last-child { align-self:flex-end }
   .hero-lema { bottom:calc(100lvh - 100svh + 2rem); max-width:11ch; font-size:1.3rem; text-shadow:0 0 12px #09090f,0 0 12px #09090f }
+}
+
+/* ── Sobre mí: el hilo cose el retrato ── */
+.sobre-mi { display:grid; align-items:center; min-height:100svh; padding-block:clamp(4rem,9svh,6rem) clamp(2rem,6svh,4rem) }
+.sobre-mi > .container { width:100% }
+.retrato { position:relative; justify-self:end; width:min(100%,calc(78svh*.8)); aspect-ratio:4/5; margin-right:6% }
+.retrato > img { display:block; width:100%; height:100%; object-fit:cover }
+.con-costura .retrato > img { opacity:0 }
+.retazos { position:absolute; inset:0; --color:0 }
+.retazo { position:absolute; inset:0; background:#f3ece0; will-change:transform }
+.retazo > div { position:absolute; inset:0; isolation:isolate }
+.retazo img { display:block; width:100%; height:100%; object-fit:cover; filter:grayscale(calc(1 - var(--color))) contrast(1.06) }
+.retazo > div::before, .retazo > div::after { content:""; position:absolute; inset:0; z-index:1; opacity:calc(1 - var(--color)) }
+.retazo > div::before { background:#2a1830; mix-blend-mode:lighten }
+.retazo > div::after { background:#f3dfd3; mix-blend-mode:multiply }
+.costura-hilo, .costura-aguja { display:none; position:absolute; left:0; top:0; z-index:2; pointer-events:none }
+.con-costura .costura-hilo { display:block; width:100%; height:100% }
+.con-costura .costura-aguja { display:block; width:clamp(3rem,4.6vw,4.4rem); margin-top:-3px; transform-origin:0 3px; fill:#f7f1e6; stroke:#1d1426; stroke-width:.35; will-change:transform }
+.sobre-mi-text { position:relative; z-index:3 }
+@media (max-width:768px) {
+  .retrato { justify-self:center; width:min(74vw,calc(50svh*.8)); margin-right:0 }
+  .sobre-mi-grid { gap:1.6rem }
+  .sobre-mi-presentacion { margin-top:1.1rem }
+}
+
+/* ── A tu lado: fotos y temas colgados de una misma cuerda ── */
+.encuentros { --papel:#f3ece0; --tinta:#1d1426; position:relative; display:flex; flex-direction:column-reverse; padding:4rem 0 1rem; overflow:clip; background:var(--bg) }
+[data-theme="light"] .encuentros { --papel:#2a1830; --tinta:#f7efe4 }
+.encuentros h2 { margin:0; text-align:center; color:var(--text); font:400 min(23vw,40svh)/.95 var(--font-display); letter-spacing:-.07em; word-spacing:.14em; white-space:nowrap }
+.colgados { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:1.5rem; margin:0; padding:0 1.5rem; list-style:none }
+.encuentros > canvas { display:none; position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none }
+.colgado-foto { width:clamp(6.4rem,13vw,14rem); padding:1.15rem .45rem .45rem; background:var(--papel) }
+.colgado-foto > div { position:relative; isolation:isolate; aspect-ratio:4/5; overflow:hidden }
+.colgado-foto img { display:block; width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.08); transition:filter .5s ease }
+.colgado-foto > div::before, .colgado-foto > div::after { content:""; position:absolute; inset:0; z-index:1; transition:opacity .5s ease }
+.colgado-foto > div::before { background:#2a1830; mix-blend-mode:lighten }
+.colgado-foto > div::after { background:#f3dfd3; mix-blend-mode:multiply }
+.colgado-foto:is(:hover,:active) img { filter:none }
+.colgado-foto:is(:hover,:active) > div::before, .colgado-foto:is(:hover,:active) > div::after { opacity:0 }
+.colgado-foto--manos img { object-position:50% 59% }
+.colgado-foto--sonrisa img { object-position:50% 35% }
+.colgado-foto--notas img { object-position:50% 32% }
+.colgado-tema { padding:1.35rem 1.1rem .7rem; color:var(--tinta); background:var(--papel); font:400 clamp(1.05rem,1.75vw,1.9rem)/1 var(--font-display); letter-spacing:-.03em; white-space:nowrap }
+.con-hilos { display:block; height:max(100svh,38rem); padding:0; scroll-margin-top:calc(-1 * var(--nav-h)) }
+.con-hilos > canvas { display:block }
+.con-hilos h2 { position:absolute; inset:auto 0 clamp(1rem,3svh,2.5rem) }
+.con-hilos .colgados { position:absolute; inset:0; display:block; padding:0 }
+.con-hilos .colgados > li { position:absolute; left:0; top:0; will-change:transform; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none }
+/* El ojal por donde pasa el hilo */
+.con-hilos .colgados > li::before { content:""; position:absolute; left:50%; top:5px; width:8px; height:8px; translate:-50% 0; border-radius:50%; background:var(--bg) }
+.esta-lanzando, .esta-lanzando .colgados > li { cursor:grabbing }
+@media (max-aspect-ratio:9/10) {
+  .encuentros h2 { font-size:25vw }
+  .con-hilos h2 { bottom:6.5rem }
+  .colgado-foto { width:clamp(6.2rem,27vw,13rem) }
 }
 
 /* ── Servicios: una lista para leer y un nudo que cambia con cada tema ── */

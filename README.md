@@ -34,6 +34,7 @@ animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 - HTML5 + CSS3 (variables CSS para tema claro/oscuro)
 - JavaScript vanilla (sin framework)
 - [GSAP](https://gsap.com/) + ScrollTrigger — animaciones de scroll
+- [Matter.js](https://brm.io/matter-js/) — física de las piezas colgadas de «A tu lado»
 - [lottie-web](https://github.com/airbnb/lottie-web) — animaciones `.json`
 - WebGL propio para el hero y el proceso (`js/hilo.js`). Las manos se generan con `node tools/build-hands.mjs`
 - Mapa del contacto generado con `tools/build-map.mjs` a partir de datos de OpenStreetMap (ODbL, requiere atribución)

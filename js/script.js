@@ -283,159 +283,8 @@
      12. MAIN
   ───────────────────────────────────────── */
   /* ─────────────────────────────────────────
-     PHOTO WHEEL + LIGHTBOX
+     LIGHTBOX
   ───────────────────────────────────────── */
-  function initPhotoWheel(openPhoto) {
-    const wheel = document.getElementById('photoWheel');
-    if (!wheel) return;
-    const stage = wheel.querySelector('.photo-wheel-stage');
-    const controls = wheel.querySelector('.photo-wheel-controls');
-    const slides = Array.from(stage.querySelectorAll('.photo-slide'));
-    const captions = ['Psicóloga clínica', 'Cada historia merece ser escuchada', 'Un proceso que construimos juntos', 'Sesiones presenciales y online'];
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const count = slides.length;
-    if (count < 2) return;
-
-    const wrap = value => ((value % count) + count) % count;
-    let position = 0;
-    let target = 0;
-    let frame = null;
-    let lastFrame = null;
-    let gesture;
-    let suppressClick = false;
-
-    function paint() {
-      for (const [index, slide] of slides.entries()) {
-        const offset = wrap(index - position + count / 2) - count / 2;
-        const angle = offset * 0.94;
-        const distance = 1 - Math.cos(angle);
-        const x = Math.sin(angle) * 91;
-        const opacity = Math.max(0, Math.min(1, (1.92 - Math.abs(offset)) / 0.84));
-        slide.style.transform = `translate3d(${x - 50}%, ${distance * 18}%, 0) rotate(${Math.sin(angle) * 24}deg) scale(${1 - distance * 0.46})`;
-        slide.style.opacity = opacity;
-        slide.style.zIndex = Math.round(100 - distance * 48);
-        slide.style.visibility = opacity > 0 ? 'visible' : 'hidden';
-      }
-    }
-
-    function select() {
-      const index = wrap(target);
-      const previouslyFocused = slides.includes(document.activeElement);
-      slides.forEach((slide, i) => { slide.tabIndex = i === index ? 0 : -1; });
-      document.getElementById('photoCaption').textContent = captions[index];
-      if (previouslyFocused) slides[index].focus({ preventScroll: true });
-    }
-
-    function render(time) {
-      frame = null;
-      if (gesture?.dragging) {
-        paint();
-        return;
-      }
-
-      const elapsed = lastFrame === null ? 0 : time - lastFrame;
-      lastFrame = time;
-      const gap = target - position;
-      if (reducedMotion.matches || Math.abs(gap) < 0.002) {
-        position = target = wrap(target);
-        paint();
-        select();
-        lastFrame = null;
-        wheel.classList.remove('is-moving');
-        return;
-      }
-
-      position += gap * -Math.expm1(-elapsed / 72);
-      paint();
-      schedule();
-    }
-
-    function schedule() {
-      if (frame === null) frame = requestAnimationFrame(render);
-    }
-
-    function goTo(index) {
-      target = index;
-      lastFrame = null;
-      wheel.classList.add('is-moving');
-      schedule();
-    }
-
-    function step(direction) {
-      if (!gesture?.dragging) goTo(target + direction);
-    }
-
-    document.getElementById('photoPrev').addEventListener('click', () => step(-1));
-    document.getElementById('photoNext').addEventListener('click', () => step(1));
-    wheel.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      step(event.key === 'ArrowLeft' ? -1 : 1);
-    });
-
-    stage.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0) return;
-      suppressClick = false;
-      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, time: event.timeStamp, velocity: 0 };
-    });
-
-    stage.addEventListener('pointermove', event => {
-      if (gesture?.id !== event.pointerId) return;
-      const dx = event.clientX - gesture.x;
-      const dy = event.clientY - gesture.y;
-      if (!gesture.dragging) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
-        if (Math.abs(dy) >= Math.abs(dx)) { gesture = undefined; return; }
-        gesture.dragging = true;
-        gesture.start = position;
-        gesture.pixelsPerPhoto = stage.clientWidth * 0.48;
-        stage.setPointerCapture(event.pointerId);
-        wheel.classList.add('is-dragging', 'is-moving');
-      }
-
-      position = gesture.start - dx / gesture.pixelsPerPhoto;
-      const elapsed = Math.max(1, event.timeStamp - gesture.time);
-      gesture.velocity = (gesture.lastX - event.clientX) / elapsed / gesture.pixelsPerPhoto;
-      gesture.lastX = event.clientX;
-      gesture.time = event.timeStamp;
-      if (!reducedMotion.matches) schedule();
-    });
-
-    function finishGesture(event) {
-      if (gesture?.id !== event.pointerId) return;
-      const { dragging, velocity, time } = gesture;
-      gesture = undefined;
-      if (!dragging) return;
-
-      suppressClick = true;
-      wheel.classList.remove('is-dragging');
-      const inertia = event.type === 'pointerup' && event.timeStamp - time < 90
-        ? Math.max(-0.7, Math.min(0.7, velocity * 125))
-        : 0;
-      goTo(Math.round(position + inertia));
-    }
-
-    stage.addEventListener('pointerleave', event => {
-      if (!gesture?.dragging) finishGesture(event);
-    });
-    stage.addEventListener('pointerup', finishGesture);
-    stage.addEventListener('pointercancel', finishGesture);
-    stage.addEventListener('lostpointercapture', finishGesture);
-
-    stage.addEventListener('click', event => {
-      if (suppressClick && event.detail !== 0) { suppressClick = false; return; }
-      const index = slides.indexOf(event.target.closest('.photo-slide'));
-      if (index < 0) return;
-      const offset = wrap(index - target + count / 2) - count / 2;
-      if (offset === 0) openPhoto?.(index, slides[index]);
-      else goTo(target + offset);
-    });
-
-    paint();
-    wheel.classList.add('is-ready');
-    controls.hidden = false;
-  }
-
   function initLightbox() {
     const lightbox   = document.getElementById('lightbox');
     const lbImg      = document.getElementById('lightboxImg');
@@ -446,22 +295,18 @@
     const lbNext     = document.getElementById('lightboxNext');
     if (!lightbox || !lbImg) return;
 
-    // Cada carrusel tiene su propio set de fotos — así el visor
-    // siempre agranda la foto correcta, aunque sean distintas entre sí.
-    const images = Array.from(document.querySelectorAll('.photo-slide .photo-real'));
-
     // El marquee tiene el track duplicado x2 para el loop infinito, así
     // que tomamos solo las fotos únicas (las no-duplicadas) como fuente,
     // pero dejamos clickeables TODAS las tarjetas (reales y copias),
     // cada una apuntando a su foto real por data-lightbox-index.
-    let activeSet = images;
+    let activeSet = [];
     let current = 0;
     let opener;
     let navigationTimer;
 
     function openAt(idx, set, trigger) {
       opener = trigger;
-      activeSet = set || images;
+      activeSet = set;
       const total = activeSet.length;
       if (!total) return;
       current = ((idx % total) + total) % total;
@@ -537,7 +382,6 @@
       if (Math.abs(d) > 50) navTo(d > 0 ? current + 1 : current - 1);
     }, { passive: true });
 
-    return (index, trigger) => openAt(index, images, trigger);
   }
 
   /* ─────────────────────────────────────────
@@ -590,19 +434,7 @@
     })(50); // hasta ~10s de espera
   }
 
-  function initEncuentros() {
-    const row = document.querySelector('.encuentros-fila');
-    if (!row || !('IntersectionObserver' in window)) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      row.classList.toggle('is-bouncing', entry.intersectionRatio >= 0.35);
-    }, { threshold: 0.35 });
-    observer.observe(row);
-  }
-
   function main() {
-    initEncuentros();
-
     const aboutCopy = document.querySelector('.sobre-mi-presentacion');
     if (aboutCopy && 'IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       const observer = new IntersectionObserver(([entry]) => {
@@ -620,7 +452,7 @@
     initActiveNav();
     initBrainScrollEffect();
     initLottieSlots();
-    initPhotoWheel(initLightbox());
+    initLightbox();
     waitForGSAP(initGSAP);
   }
 

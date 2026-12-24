@@ -209,6 +209,67 @@
     return pointer;
   }
 
+  /* ── Física ───────────────────────────────
+     Una cuerda de pocos nudos guarda cuánto se aparta la hebra de su lugar.
+     Sobre ella viaja la onda; la forma dibujada (manos, nudo, scroll) sigue debajo. */
+  function createString(count, anchors) {
+    const NODES = 60, SPEED = 360, HOME = 260, LOSS = 2.6, BLUR = 26, STEP = 1 / 480;
+    const dx = new Float32Array(NODES), dy = new Float32Array(NODES), vx = new Float32Array(NODES), vy = new Float32Array(NODES);
+    const shift = new Float32Array(count * 3), home = new Float32Array(NODES).fill(HOME);
+    for (const point of anchors) home[Math.round(point / (count - 1) * (NODES - 1))] = 5200;
+    let rest = 0, awake = false;
+    const string = {
+      nodeAt: point => clamp(Math.round(point / (count - 1) * (NODES - 1)), 1, NODES - 2),
+      pointAt: node => Math.round(node / (NODES - 1) * (count - 1)),
+      pluck(node, x, y) {
+        for (let i = Math.max(1, node - 3); i <= Math.min(NODES - 2, node + 3); i++) {
+          const fall = Math.exp(-((i - node) ** 2) / 3); vx[i] += x * fall; vy[i] += y * fall;
+        }
+        awake = true;
+      },
+      // held: { node, x, y } con el desplazamiento que impone la mano del visitante.
+      step(dt, held) {
+        if (held) awake = true;
+        if (!awake) return;
+        for (rest = Math.min(rest + dt, .06); rest >= STEP; rest -= STEP) {
+          for (const [d, v] of [[dx, vx], [dy, vy]]) {
+            for (let i = 1; i < NODES - 1; i++) {
+              const bend = d[i - 1] + d[i + 1] - 2 * d[i], drag = v[i - 1] + v[i + 1] - 2 * v[i];
+              v[i] += (SPEED * SPEED * bend - home[i] * d[i] - LOSS * v[i] + BLUR * drag) * STEP;
+            }
+            for (let i = 1; i < NODES - 1; i++) d[i] += v[i] * STEP;
+          }
+          if (held) { dx[held.node] = held.x; dy[held.node] = held.y; vx[held.node] = vy[held.node] = 0; }
+        }
+        let energy = 0;
+        for (let i = 0; i < NODES; i++) energy = Math.max(energy, Math.abs(dx[i]), Math.abs(dy[i]), Math.abs(vx[i]) * .05, Math.abs(vy[i]) * .05);
+        if (!held && energy < .05) { awake = false; for (const list of [dx, dy, vx, vy]) list.fill(0); }
+      },
+      apply(path) {
+        if (!awake) return;
+        for (let i = 0; i < count; i++) {
+          const at = i / (count - 1) * (NODES - 1), a = Math.min(NODES - 2, Math.floor(at)), t = at - a;
+          shift[i * 3] = mix(dx[a], dx[a + 1], t); shift[i * 3 + 1] = mix(dy[a], dy[a + 1], t);
+        }
+        soften(shift, 0, count, 9);
+        for (let i = 0; i < count * 3; i++) path[i] += shift[i];
+      },
+    };
+    return string;
+  }
+
+  // Valor que persigue su meta y se pasa un poco antes de quedarse quieto.
+  function springy(stiffness, loss) {
+    let value = 0, speed = 0;
+    return (goal, dt) => {
+      for (let left = dt; left > 0; left -= .008) {
+        const step = Math.min(left, .008);
+        speed += ((goal - value) * stiffness - speed * loss) * step; value += speed * step;
+      }
+      return value;
+    };
+  }
+
   /* ── Hero ───────────────────────────────── */
   function initHero() {
     const intro = document.getElementById('inicio');
@@ -231,6 +292,57 @@
     const COUNT = TAIL * 2 + MIDDLE, cup = loader?.querySelector('.cup-body');
     let clock = 0, entrance = 0, lastProgress;
     let steam = 0, brewStart = 0, rimX = 0, rimY = 0, rise = 0; // steam: cuánto subió el vapor; cero si la carga no se vio aquí.
+
+    /* Agarrar el hilo */
+    const string = createString(COUNT, [TAIL, TAIL + MIDDLE]), sequence = intro.parentElement, page = document.documentElement;
+    const give = { lx: springy(130, 9), ly: springy(130, 9), rx: springy(130, 9), ry: springy(130, 9), tight: springy(170, 9) };
+    let held = null, playable = false, reach = 1;
+
+    function nearest(x, y, limit) {
+      const box = canvas.getBoundingClientRect(); x -= box.left; y -= box.top;
+      let best = limit * limit, found = -1;
+      for (let i = 0; i < COUNT; i++) {
+        const away = (path[i * 3] - x) ** 2 + (path[i * 3 + 1] - y) ** 2;
+        if (away < best) { best = away; found = i; }
+      }
+      return found;
+    }
+    const free = event => playable && !event.target.closest?.('dialog,.site-header,.agenda-launch');
+    function letGo() {
+      if (!held) return;
+      held = null; page.classList.remove('hilo-tirando');
+      // El clic que sigue a soltar no debe activar lo que hay debajo.
+      const swallow = event => { event.preventDefault(); event.stopPropagation(); };
+      addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', swallow, true), 60);
+    }
+    addEventListener('pointerdown', event => {
+      if (held || !event.isPrimary || event.button || !free(event)) return;
+      const point = nearest(event.clientX, event.clientY, event.pointerType === 'mouse' ? 24 : 40);
+      if (point < 0) return;
+      event.stopPropagation();
+      const node = string.nodeAt(point), at = string.pointAt(node) * 3;
+      held = { id: event.pointerId, node, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
+        // La diferencia con el nodo más cercano se conserva para que la hebra no salte al tocarla.
+        offX: path[at] - event.clientX, offY: path[at + 1] - event.clientY };
+      page.classList.remove('hilo-cerca'); page.classList.add('hilo-tirando');
+      intro.classList.add('hilo-probado');
+    }, true);
+    let lastX = 0, lastY = 0;
+    addEventListener('pointermove', event => {
+      if (held) { if (event.pointerId === held.id) { held.x = event.clientX; held.y = event.clientY; } return; }
+      if (event.pointerType !== 'mouse') return;
+      const moveX = event.clientX - lastX, moveY = event.clientY - lastY;
+      lastX = event.clientX; lastY = event.clientY;
+      const point = free(event) ? nearest(lastX, lastY, 24) : -1;
+      page.classList.toggle('hilo-cerca', point >= 0);
+      // Rozarla también la hace sonar.
+      if (point >= 0 && !event.buttons) string.pluck(string.nodeAt(point), clamp(moveX, -30, 30) * 9, clamp(moveY, -30, 30) * 9);
+    }, { passive: true });
+    for (const type of ['pointerup', 'pointercancel']) addEventListener(type, event => { if (event.pointerId === held?.id) letGo(); });
+    addEventListener('blur', letGo);
+    addEventListener('mousedown', event => { if (held) event.preventDefault(); }, true);
+    sequence.addEventListener('touchstart', event => { if (held) event.preventDefault(); }, { passive: false });
 
     // El vapor sube desde la taza y, al terminar la carga, cada punto viaja a su lugar en la portada.
     function pour() {
@@ -299,6 +411,18 @@
       handL[0] -= away + taut * size * .12; handR[0] += away + taut * size * .12;
       handL[1] += breath; handR[1] -= breath;
 
+      playable = !still && !canvas.hidden && entrance > .8 && progress < .12;
+      intro.classList.toggle('hilo-suelto', playable);
+      if (!playable) { page.classList.remove('hilo-cerca'); letGo(); }
+      // Las manos ceden hacia donde se tira, más la que está más cerca.
+      reach = Math.min(w, h) * .75;
+      const pullX = held ? held.x - held.startX : 0, pullY = held ? held.y - held.startY : 0;
+      const side = held ? clamp((string.pointAt(held.node) - TAIL) / MIDDLE) : .5, strain = clamp(Math.hypot(pullX, pullY) / reach);
+      const yields = distance => size * .34 * Math.tanh(distance / reach * 1.6);
+      handL[0] += give.lx(yields(pullX) * (1.3 - side), dt); handL[1] += give.ly(yields(pullY) * (1.3 - side), dt);
+      handR[0] += give.rx(yields(pullX) * (.3 + side), dt); handR[1] += give.ry(yields(pullY) * (.3 + side), dt);
+      const tight = give.tight(strain, dt);
+
       const gather = smooth(0, .62, entrance);
       const hand = { size, gather, clock: still ? 0 : clock, yaw: pointer.easeX * .16 };
       if (gather > 0) {
@@ -316,13 +440,21 @@
       }
       knot(path, TAIL, MIDDLE, handL, handR, {
         turns: 4.6 * (1 - taut) ** 1.35,
-        radius: wide ? Math.min(w * .062, h * .115) : Math.min(w * .15, h * .075),
+        radius: (wide ? Math.min(w * .062, h * .115) : Math.min(w * .15, h * .075)) * (1 - .5 * tight),
         centerX: (handL[0] + handR[0]) / 2 + pointer.easeX * 10,
         centerY: (handL[1] + handR[1]) / 2 + size * (wide ? .16 : -.08) + pointer.easeY * 8,
-        sag: size * .34 * (1 - taut), spin: clock * .16 + pointer.easeX * .5, tilt: .35 + pointer.easeY * .3,
+        sag: size * .34 * (1 - taut) * (1 - .8 * tight), spin: clock * .16 + pointer.easeX * .5, tilt: .35 + pointer.easeY * .3,
       });
       pour();
-      stage.drawThread(path, radius, [.86, .16, .2], smooth(.66, 1, progress),
+      if (held) {
+        const at = string.pointAt(held.node) * 3;
+        const x = held.x + held.offX - path[at], y = held.y + held.offY - path[at + 1];
+        // Cuanto más lejos, más resiste.
+        const far = Math.hypot(x, y) || 1, limit = reach * 1.5, soft = limit * Math.tanh(far / limit) / far;
+        string.step(dt, { node: held.node, x: x * soft, y: y * soft });
+      } else string.step(dt);
+      string.apply(path);
+      stage.drawThread(path, radius * (1 - .22 * clamp(tight)), [.86, .16, .2], smooth(.66, 1, progress),
         steam ? mix(smooth(0, 1, steam), 1, smooth(0, .5, entrance)) : loading ? 0 : smooth(.3, 1, entrance));
     });
 
@@ -574,6 +706,9 @@
       stage.drawThread(path, wide ? clamp(stage.width * .0021, 2.4, 3.6) : 2.2, dark ? [.88, .17, .21] : [.74, .1, .15], 0, eased);
     });
   }
+
+  // js/costura.js y js/colgados.js dibujan sus hilos con el mismo render.
+  window.hilo = { createStage, loop, trackPointer, soften, clamp, mix, smooth };
 
   initHero();
   initServices();

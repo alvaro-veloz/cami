@@ -147,6 +147,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
           <span class="hero-title-words"><span>Cami</span> <span>Bento</span></span>
         </h1>
         <p class="hero-lema">Todo nudo tiene por dónde empezar.</p>
+        <p class="hero-pista" aria-hidden="true">Tira del hilo</p>
       </div>
       <canvas class="hero-hilo" aria-hidden="true"></canvas>
     </div>
@@ -160,28 +161,8 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
 
       <div class="sobre-mi-grid">
 
-        <div class="sobre-mi-visual">
-          <div class="photo-wheel" id="photoWheel" role="group" aria-label="Galería de Camila Bento">
-            <div class="photo-wheel-stage">
-              <button class="photo-slide" type="button" aria-label="Ampliar foto 1 de Camila Bento">
-                <img src="img/foto-1.webp" alt="Camila Bento - foto 1" class="photo-real" draggable="false" decoding="async">
-              </button>
-              <button class="photo-slide" type="button" aria-label="Ampliar foto 2 de Camila Bento" tabindex="-1">
-                <img src="img/foto-2.webp" alt="Camila Bento - foto 2" class="photo-real" draggable="false" decoding="async">
-              </button>
-              <button class="photo-slide" type="button" aria-label="Ampliar foto 3 de Camila Bento" tabindex="-1">
-                <img src="img/foto-3.webp" alt="Camila Bento - foto 3" class="photo-real" draggable="false" decoding="async">
-              </button>
-              <button class="photo-slide" type="button" aria-label="Ampliar foto 4 de Camila Bento" tabindex="-1">
-                <img src="img/foto-4.webp" alt="Camila Bento - foto 4" class="photo-real" draggable="false" decoding="async">
-              </button>
-            </div>
-            <div class="photo-wheel-controls" hidden>
-              <button id="photoPrev" type="button" aria-label="Foto anterior">‹</button>
-              <p id="photoCaption" aria-live="polite" aria-atomic="true">Psicóloga clínica</p>
-              <button id="photoNext" type="button" aria-label="Foto siguiente">›</button>
-            </div>
-          </div>
+        <div class="retrato">
+          <img src="img/retrato.webp" alt="Camila Bento, con uniforme de psicóloga, acompaña a una persona" decoding="async" width="1200" height="1500">
         </div>
 
         <!-- Columna texto -->
@@ -202,75 +183,26 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
       </div>
 
     </div>
-
+    <canvas class="costura-hilo" aria-hidden="true"></canvas>
+    <svg class="costura-aguja" viewBox="0 0 64 6" aria-hidden="true"><path fill-rule="evenodd" d="M0 3C1 .9 5 .6 10 .9L64 3 10 5.1C5 5.4 1 5.1 0 3ZM3 3c1 .9 5 .9 7 0-2-.9-6-.9-7 0Z"/></svg>
   </section>
   </div>
 
   <section class="encuentros" id="a-tu-lado" aria-labelledby="encuentros-titulo">
-    <div class="container encuentros-composicion">
-      <h2 id="encuentros-titulo"><span>A tu</span> <em>lado</em></h2>
-
-      <div class="encuentros-marco">
-        <ul class="encuentros-tarjetas" role="list">
-          <li class="encuentros-tarjeta">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M24 10c7 0 12 5 12 11 0 5-3.6 8.6-8.6 8.6-4.6 0-6.4-2.6-6.4-6 0-2.6 1.4-3.6 3.4-3.2M14 22c-2.4 1.4-3.6 3.6-3.6 6.2 0 4.6 4.2 8 9.4 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span>Ansiedad</span>
-          </li>
-          <li class="encuentros-tarjeta">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M18 30C11 25 8 20 8 15.4 8 11.4 11 8 15.4 8c3.7 0 6.8 2.6 8.6 6.2C25.8 10.6 28.9 8 32.6 8 37 8 40 11.4 40 15.4 40 20 37 25 30 30l-6 5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-            <span>Terapia de pareja</span>
-          </li>
-          <li class="encuentros-tarjeta">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <circle cx="24" cy="24" r="7" stroke="currentColor" stroke-width="2"/>
-              <path d="M24 6v4M24 38v4M6 24h4M38 24h4M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span>Autoestima</span>
-          </li>
-        </ul>
-        <div class="encuentros-fila">
-          <figure class="encuentros-foto encuentros-foto--manos">
-            <img src="img/foto-6.webp" alt="Unas manos sujetan una muñeca con un hilo rojo" decoding="async" width="406" height="471">
-          </figure>
-
-          <figure class="encuentros-foto encuentros-foto--sonrisa">
-            <img src="img/foto-5.webp" alt="Un hombre sonríe y levanta el pulgar desde su silla de ruedas" decoding="async" width="405" height="705">
-          </figure>
-
-          <figure class="encuentros-foto encuentros-foto--camino">
-            <img src="img/foto-7.webp" alt="Una niña camina de la mano de otra persona" decoding="async" width="405" height="413">
-          </figure>
-
-          <figure class="encuentros-foto encuentros-foto--notas">
-            <img src="img/foto-8.webp" alt="Mensajes manuscritos en papeles recortados en forma de nube" decoding="async" width="408" height="699">
-          </figure>
-        </div>
-        <ul class="encuentros-tarjetas" role="list">
-          <li class="encuentros-tarjeta">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M24 10c-3 6-9 8-9 14a9 9 0 0018 0c0-6-6-8-9-14zM24 24v8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-            <span>Duelo</span>
-          </li>
-          <li class="encuentros-tarjeta">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M8 16a6 6 0 016-6h16a6 6 0 016 6v8a6 6 0 01-6 6H20l-7 6v-6h-1a6 6 0 01-4-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-            <span>Comunicación</span>
-          </li>
-          <li class="encuentros-tarjeta">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M24 8c8 4 14 4 14 4-1 14-6 20-14 24C16 32 11 26 10 12c0 0 6 0 14-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            </svg>
-            <span>Bienestar</span>
-          </li>
-        </ul>
-      </div>
-    </div>
+    <h2 id="encuentros-titulo">A tu <em>lado</em></h2>
+    <ul class="colgados" role="list">
+      <li class="colgado-tema">Ansiedad</li>
+      <li class="colgado-foto colgado-foto--manos"><div><img src="img/foto-6.webp" alt="Unas manos sujetan una muñeca con un hilo rojo" decoding="async" width="406" height="471"></div></li>
+      <li class="colgado-tema">Terapia de pareja</li>
+      <li class="colgado-foto colgado-foto--sonrisa"><div><img src="img/foto-5.webp" alt="Un hombre sonríe y levanta el pulgar desde su silla de ruedas" decoding="async" width="405" height="705"></div></li>
+      <li class="colgado-tema">Autoestima</li>
+      <li class="colgado-tema">Duelo</li>
+      <li class="colgado-foto colgado-foto--camino"><div><img src="img/foto-7.webp" alt="Una niña camina de la mano de otra persona" decoding="async" width="405" height="413"></div></li>
+      <li class="colgado-tema">Comunicación</li>
+      <li class="colgado-foto colgado-foto--notas"><div><img src="img/foto-8.webp" alt="Mensajes manuscritos en papeles recortados en forma de nube" decoding="async" width="408" height="699"></div></li>
+      <li class="colgado-tema">Bienestar</li>
+    </ul>
+    <canvas aria-hidden="true"></canvas>
   </section>
 
   <!-- ═══════════════════════════════════════════
@@ -730,6 +662,9 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
     <div class="lightbox-counter" id="lightboxCounter" aria-hidden="true">1 / 4</div>
   </dialog>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" defer></script>
+  <script src="js/costura.js" defer></script>
+  <script src="js/colgados.js" defer></script>
   <script src="js/carousels.js" defer></script>
   <script src="js/agenda.js" defer></script>
   <script src="js/neuron-geometry.js" defer></script>

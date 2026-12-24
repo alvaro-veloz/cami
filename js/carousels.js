@@ -15,7 +15,7 @@
         const angle=phase*Math.PI/180;
         const depth=Math.cos(angle);
         const x=Math.sin(angle)*row.clientWidth*.39;
-        const y=depth*row.clientHeight*.34;
+        const y=depth*photo.offsetHeight*.07;
         photo.style.transform='translate(-50%,-50%) translate('+x+'px,'+y+'px) perspective(850px) rotateY('+(-Math.sin(angle)*62)+'deg) rotateZ('+Math.sin(angle)*5+'deg) scale('+(.77+.25*depth)+')';
         photo.style.zIndex=depth>.22?'3':'1';
         photo.style.filter='brightness('+(.85+.15*depth)+')';

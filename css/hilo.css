@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════
-   EL HILO — hero, servicios, proceso y contacto
+   EL HILO — hero, servicios, proceso, galería y contacto
 ═══════════════════════════════════════════ */
 :root { --hilo:#E5484D }
 [data-theme="light"] { --hilo:#B4202B }
@@ -109,6 +109,28 @@
   .proceso.hilo-story .proceso-steps { bottom:7.5rem }
   .proceso.hilo-story .step-title { font-size:clamp(2.6rem,13.5vw,5rem) }
 }
+
+/* ── Galería: la frase queda libre y las fotos giran en su propia franja ── */
+.portrait-poem .portrait-line {
+  --foto:clamp(8.5rem,min(25svh,42vw),18rem); --franja:calc(var(--foto)*1.3);
+  display:block; min-height:0; padding-bottom:var(--franja);
+}
+.portrait-poem .portrait-line p { max-width:none; padding:.06em .04em .1em }
+.photo-marquee-section .portrait-poem .portrait-line figure:nth-of-type(n) {
+  left:50%; right:auto; top:calc(100% - var(--franja)/2); width:auto; height:var(--foto); aspect-ratio:4/5;
+  border-radius:0; rotate:none; translate:none; animation:none;
+}
+@media (min-width:681px) { .portrait-poem .portrait-line p { word-spacing:.13em } }
+/* Dos tintas para todas las fotos: sombras ciruela y luces crema. El color original vuelve al señalarlas y en el visor. */
+.portrait-line figure img { filter:grayscale(1) contrast(1.08); transition:filter .5s ease }
+.portrait-line figure::before, .portrait-line figure::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; transition:opacity .5s ease }
+.portrait-line figure::before { background:#2a1830; mix-blend-mode:lighten }
+.portrait-line figure::after { background:#f3dfd3; mix-blend-mode:multiply }
+@media (hover:hover) {
+  .portrait-line figure:hover img { filter:none }
+  .portrait-line figure:hover::before, .portrait-line figure:hover::after { opacity:0 }
+}
+@media (prefers-reduced-motion:reduce) { .portrait-line figure img, .portrait-line figure::before, .portrait-line figure::after { transition:none } }
 
 /* ── Contacto: el hilo recorre la ciudad y llega a la carta ── */
 .city-contact {

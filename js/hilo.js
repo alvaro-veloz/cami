@@ -1,6 +1,6 @@
 /* El hilo: una hebra roja que sostienen dos manos en el hero y que
    se desata, con el scroll, a lo largo de las cuatro etapas del proceso.
-   En el contacto recorre la ruta real de Ciudad del Este hasta el formulario. */
+   En servicios toma una forma distinta para cada tema y en el contacto recorre la ruta real de Ciudad del Este hasta el formulario. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
@@ -309,6 +309,123 @@
     else start();
   }
 
+  /* ── Servicios ──────────────────────────── */
+  // Cada forma devuelve [x, y, z] para t de 0 a 1, en un espacio de radio 1 con y hacia abajo.
+  const TAU = Math.PI * 2;
+  const FORMS = {
+    // Una sola hebra que vuelve sobre sí misma.
+    espiral(t) { const a = t * TAU * 3.6, r = .1 + .9 * t; return [r * Math.cos(a), r * Math.sin(a), .5 * (1 - t) - .2]; },
+    // Dos aros enlazados con el mismo hilo.
+    enlace(t) {
+      const side = t < .5 ? -1 : 1, r = .62, c = .36, meet = Math.acos(c / r);
+      // Ambos aros parten del cruce de arriba y pasan por delante y por detrás en el de abajo.
+      const a = (t < .5 ? t : 1 - t) * 2 * TAU * .985, angle = -meet + a;
+      return [side * (c - r * Math.cos(angle)), r * Math.sin(angle), side * .3 * Math.sin(a / 2) * Math.sin(a + 1.2)];
+    },
+    ovillo(t) {
+      const a = t * TAU * 11, b = a * .31, c = a * .173, r = .86 + .13 * Math.sin(a * .61);
+      const x = Math.cos(a), y = Math.sin(a) * Math.cos(b), z = Math.sin(a) * Math.sin(b);
+      return [r * (x * Math.cos(c) + z * Math.sin(c)), r * y, r * (z * Math.cos(c) - x * Math.sin(c))];
+    },
+    // Dos lugares lejanos, cada uno con su espiral, en la misma hebra (espiral de Euler).
+    distancia(t) {
+      const end = (t - .5) * 6.6, n = Math.ceil(Math.abs(end) * 45) + 1, step = end / n;
+      let x = 0, y = 0;
+      for (let i = 0; i < n; i++) { const u = (i + .5) * step, a = u * u * Math.PI / 2; x += Math.cos(a) * step; y += Math.sin(a) * step; }
+      return [(x + y) * 1.02, (x - y) * 1.02, .22 * Math.sin(t * TAU)];
+    },
+    // Oleadas grandes que con el tiempo se vuelven más suaves. (Evitar aquí lazos o hebras que cuelguen.)
+    olas(t) {
+      const swell = .74 * (1 - t) ** 1.25 * smooth(0, .12, t) + .035;
+      return [(t - .5) * 2.3, Math.sin(t * TAU * 4.5) * swell, Math.cos(t * TAU * 4.5) * swell * .55];
+    },
+    flor(t) { const a = t * TAU, r = .32 + .66 * Math.abs(Math.cos(a * 3)) ** .8; return [r * Math.cos(a), r * Math.sin(a), .26 * Math.sin(a * 6)]; },
+    resorte(t) {
+      const a = t * TAU * 11, squeeze = t + .05 * Math.sin(t * TAU * 2);
+      return [(squeeze - .5) * 1.75 + Math.sin(a) * .2, Math.cos(a) * .52, Math.sin(a) * .42];
+    },
+    // Vueltas pesadas abajo, y una punta que encuentra la salida hacia arriba.
+    peso(t) {
+      const s = Math.min(1, t / .76), a = s * TAU * 5, r = .06 + .6 * Math.sqrt(s), out = clamp((t - .76) / .24);
+      return [-.3 + r * Math.cos(a) + out * .85, .48 + r * Math.sin(a) * .34 - .95 * out ** 1.9 + .1 * Math.sin(out * Math.PI), r * Math.sin(a) * .6];
+    },
+  };
+
+  function initServices() {
+    const section = document.getElementById('servicios');
+    const items = [...section.querySelectorAll('.service-list details')];
+    const home = section.querySelector('.service-knot'), canvas = home.querySelector('canvas');
+
+    // Al abrir un tema se cierra el anterior: el título tocado no debe saltar de lugar.
+    for (const item of items) item.firstElementChild.addEventListener('click', () => {
+      const before = item.getBoundingClientRect().top;
+      requestAnimationFrame(() => {
+        scrollBy({ top: item.getBoundingClientRect().top - before, behavior: 'instant' });
+        // Si el contenido quedó bajo el borde, sube lo justo para leerlo sin perder el título.
+        const box = item.getBoundingClientRect(), hidden = box.bottom - innerHeight + 24;
+        if (item.open && hidden > 0) scrollBy({ top: Math.min(hidden, box.top - 88), behavior: reduced.matches ? 'instant' : 'smooth' });
+      });
+    });
+
+    const stage = createStage(canvas);
+    if (!stage) { home.hidden = true; return; }
+    canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; });
+
+    const COUNT = 1600, path = new Float32Array(COUNT * 3), points = new Float32Array(COUNT * 3), origin = new Float32Array(COUNT * 3);
+    const shapes = {};
+    for (const [name, form] of Object.entries(FORMS)) {
+      const shape = shapes[name] = new Float32Array(COUNT * 3);
+      for (let i = 0; i < COUNT; i++) shape.set(form(i / (COUNT - 1)), i * 3);
+      soften(shape, 0, COUNT, 5);
+    }
+    let shown = items.find(item => item.open)?.dataset.nudo ?? 'espiral', change = 1, clock = 0;
+    points.set(shapes[shown]);
+    const pointer = trackPointer(section);
+
+    const schedule = loop(section, dt => {
+      if (!stage.begin()) return;
+      if (!reduced.matches) clock += dt;
+      pointer.step(dt);
+      change = reduced.matches ? 1 : Math.min(1, change + dt / 1.25);
+      const shape = shapes[shown];
+      const yaw = Math.sin(clock * .38) * .38 + pointer.easeX * .4, tilt = .16 + pointer.easeY * .25;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+      const { width: w, height: h } = stage, size = Math.min(w * .4, h * .38);
+      for (let i = 0; i < COUNT; i++) {
+        // El cambio corre a lo largo de la hebra, como si alguien tirara de la punta.
+        const t = smooth(0, 1, change * 1.7 - i / COUNT * .7), k = i * 3;
+        const x = points[k] = mix(origin[k], shape[k], t), y = points[k + 1] = mix(origin[k + 1], shape[k + 1], t), z = points[k + 2] = mix(origin[k + 2], shape[k + 2], t);
+        const rx = x * cy + z * sy, rz = z * cy - x * sy;
+        path[k] = w / 2 + rx * size; path[k + 1] = h / 2 + (y * ct - rz * st) * size; path[k + 2] = (y * st + rz * ct) * size;
+      }
+      const dark = document.documentElement.dataset.theme !== 'light';
+      stage.drawThread(path, clamp(size * .0135, 1.9, 4), dark ? [.88, .17, .21] : [.74, .1, .15]);
+    });
+
+    function show(name) {
+      if (!name || name === shown) return;
+      origin.set(points); shown = name; change = 0; schedule();
+    }
+    const settle = () => show(items.find(item => item.open)?.dataset.nudo);
+
+    // En pantallas angostas el nudo vive dentro del tema abierto.
+    const wide = matchMedia('(min-width: 900px)');
+    function place() {
+      settle();
+      const open = items.find(item => item.open);
+      if (wide.matches) home.append(canvas);
+      else if (open) open.querySelector('.service-body').prepend(canvas);
+      schedule();
+    }
+    for (const item of items) {
+      item.addEventListener('toggle', () => { if (item.open) place(); });
+      item.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && wide.matches) show(item.dataset.nudo); });
+      item.addEventListener('pointerleave', settle);
+    }
+    wide.addEventListener('change', place);
+    place();
+  }
+
   /* ── Proceso ────────────────────────────── */
   function initProcess() {
     const section = document.getElementById('proceso');
@@ -427,6 +544,7 @@
   }
 
   initHero();
+  initServices();
   initProcess();
   initContact();
 })();

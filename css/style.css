@@ -2757,22 +2757,10 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .proceso { overflow:clip }
 .motion-fallback [data-gsap-reveal], .motion-fallback [data-gsap-step], .motion-fallback .footer-reveal-text span { opacity:1; transform:none }
 
-.service-edition { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:center; gap:clamp(1rem,5vw,5rem); text-align:left }
-.service-folds details { border-bottom:1px solid var(--border); padding-block:.35rem }
-.service-folds summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; cursor:pointer; padding:.65em 0; list-style:none; font:300 clamp(1.6rem,3.25vw,3.2rem)/1.04 var(--font-display); letter-spacing:-.045em }
-.service-folds summary::-webkit-details-marker { display:none }
-.service-folds summary::after { content:'+'; font:300 1.5rem var(--font-display); color:var(--warm) }
-.service-folds details[open] summary { font-style:italic }
-.service-folds details[open] summary::after { content:'−' }
-.service-body { max-width:39ch; padding-bottom:1.5rem; line-height:1.65 }
-.service-body .servicio-temas { justify-content:flex-start }
 .testimonios .testimonios-header,.photo-marquee-section .photo-marquee-header { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 .testimonios,.photo-marquee-section { background:var(--bg); border:0 }
 .testimonios { padding-bottom:1rem }
 .photo-marquee-section { padding-top:1.5rem }
-@media(max-width:680px) {
-  .service-edition { grid-template-columns:1fr; gap:0 }
-}
 .silk-chapter { position:relative; isolation:isolate }
 .silk-stage { display:none; pointer-events:none }
 .has-silk .silk-stage { display:block; position:sticky; top:0; height:100svh; margin-bottom:-100svh; z-index:-1 }
@@ -2801,9 +2789,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .neural-field model-viewer { display:block; width:100%; height:100%; opacity:.58; --progress-bar-height:0 }
 .neural-field::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 10%,color-mix(in srgb,var(--bg) 80%,transparent) 85%),linear-gradient(to bottom,var(--bg),transparent 18%,transparent 82%,var(--bg)) }
 .silk-chapter :is(.servicios,.proceso,.photo-marquee-section) { background:transparent }
-.service-folds { grid-column:2 }
 @media(max-width:680px) {
-  .service-folds { grid-column:1 }
   .neural-field model-viewer { opacity:.32 }
 }
 .neural-field { z-index:0; background:var(--bg) url('../img/neuronas-fondo.webp') center / cover no-repeat }
@@ -2824,23 +2810,10 @@ html:has(.lightbox[open]) { overflow: hidden; }
     }
   }
 }
-@media(prefers-reduced-motion:no-preference) {
-  .service-folds details[open] .service-body { animation:service-unfold .42s cubic-bezier(.22,1,.36,1) both }
-  @keyframes service-unfold { from { opacity:0; transform:translateY(.65rem) } to { opacity:1; transform:none } }
-}
 
 /* An open spread: the subject on one page, its details on the other. */
 .servicios #servicios-titulo { text-align:left; margin:0 0 clamp(2rem,6vw,6rem); font-size:clamp(2.8rem,7vw,7.3rem); line-height:.94 }
 .servicios #servicios-titulo em { display:block; padding-left:clamp(.6rem,7vw,7rem) }
-.service-edition { position:relative }
-.service-folds summary { letter-spacing:-.052em; padding-block:.47em }
-.service-folds details[open] summary { color:var(--warm) }
-.service-folds .service-body p { font:300 clamp(1.15rem,2vw,1.7rem)/1.44 var(--font-display); text-wrap:pretty }
-@media(min-width:900px) {
-  .service-edition { min-height:26rem; align-items:center; grid-template-columns:1fr 1fr }
-  .service-folds details { position:static }
-  .service-folds .service-body { position:absolute; left:0; top:50%; translate:0 -50%; width:42%; max-width:30rem }
-}
 .testimonios .testimonios-wrapper { width:min(100%,64rem); margin-inline:auto }
 .testimonios .testimonio { padding-inline:clamp(.5rem,5vw,5rem) }
 .testimonios .testimonio-text { max-width:29ch; margin-inline:auto; text-align:left; line-height:1.21 }
@@ -2857,29 +2830,12 @@ html:has(.lightbox[open]) { overflow: hidden; }
     .proceso .step-title { animation:read-in linear both; animation-timeline:view(); animation-range:entry 0% cover 27% }
   }
 }
-.service-edition:has(.drum-ready) { display:block }
-.service-folds.drum-ready { text-align:center }
-.drum-ready details { border:0 }
-.drum-ready summary,.drum-ready details:not([open]) { display:none }
-.service-folds.drum-ready .service-body { position:static; translate:none; width:min(100%,40rem); max-width:none; margin:auto }
-.drum-ready .servicio-temas { justify-content:center }
-.service-drum { --radius:clamp(6.2rem,21vw,18rem); position:relative; height:clamp(9rem,21vw,16rem); perspective:1000px; overflow:clip; touch-action:pan-y; user-select:none }
-.service-drum button { position:absolute; top:50%; left:50%; width:calc(var(--radius)*1.7); background:transparent; border:0; color:var(--text); font:300 clamp(1.5rem,4vw,4rem)/1 var(--font-display); letter-spacing:-.05em; cursor:pointer; backface-visibility:hidden; transform:translate(-50%,-50%) translateZ(calc(-1 * var(--radius))) rotateY(var(--angle)) translateZ(var(--radius)); transition:transform .72s cubic-bezier(.22,1,.36,1),opacity .5s; opacity:.5 }
-.service-drum button[aria-pressed=true] { opacity:1 }
-.drum-controls { display:flex; justify-content:center; gap:1rem; margin-bottom:1rem }
-.drum-controls button,.orbit-pause { min-height:44px; min-width:44px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; border-radius:2rem }
 .orbit-pause { display:block; margin:1rem auto; padding:0 1.2rem }
 .portrait-cylinder { position:relative; width:min(100%,76rem); margin:auto; height:clamp(24rem,50vw,38rem); isolation:isolate }
 .photo-marquee-section .portrait-cylinder figure { position:absolute; top:50%; left:50%; width:clamp(3.8rem,12vw,9rem); height:auto; aspect-ratio:3/4; border-radius:4px; margin:0; animation:none }
 .portrait-cylinder blockquote { position:absolute; z-index:24; left:50%; top:50%; transform:translate(-50%,-50%); width:min(52%,34rem); margin:0; text-align:center; pointer-events:none }
 .portrait-cylinder blockquote p { font:300 italic clamp(1.25rem,3.2vw,3.1rem)/1.07 var(--font-display); letter-spacing:-.04em; text-wrap:balance }
 .portrait-cylinder cite { display:block; margin-top:.65rem; font-size:.85rem }
-@media(prefers-reduced-motion:reduce){ .service-drum button { transition:none } }
-.service-drum { height:clamp(16rem,30vw,26rem); cursor:grab }
-.service-drum.dragging { cursor:grabbing }
-.service-drum button { width:clamp(11rem,34%,26rem); height:85%; padding:1.1rem; display:grid; align-content:center; justify-items:center; gap:.6rem; border-block:1px solid color-mix(in srgb,var(--warm) 37%,transparent); background:linear-gradient(155deg,color-mix(in srgb,var(--bg) 95%,var(--warm)),var(--bg) 67%); font-size:clamp(1.55rem,3.7vw,3.8rem); border-radius:48% 48% 3px 3px / 16% 16% 3px 3px; cursor:inherit }
-.service-drum button svg { width:84%; height:auto; max-height:6.8rem; fill:none; stroke:var(--warm); stroke-width:.65 }
-.service-drum.dragging button { transition:none }
 .portrait-poem { width:min(94%,80rem); margin:0 auto; text-align:center; padding-block:clamp(2rem,6vw,6rem) }
 .portrait-line { position:relative; isolation:isolate; min-height:clamp(9rem,20vw,17rem); display:grid; place-items:center }
 .portrait-line p { position:relative; z-index:2; max-width:69%; margin:0; font:300 clamp(2.55rem,7.8vw,7.8rem)/.92 var(--font-display); letter-spacing:-.065em; text-wrap:balance; pointer-events:none }
@@ -2895,25 +2851,13 @@ html:has(.lightbox[open]) { overflow: hidden; }
     @keyframes portrait-drift { from { translate:0 12%; rotate:calc(var(--tilt) - 4deg) } to { translate:0 -12%; rotate:calc(var(--tilt) + 4deg) } }
   }
 }
-.service-drum { perspective:clamp(640px,100vw,1600px); height:clamp(15rem,31vw,27rem); isolation:isolate }
-.service-drum button { width:clamp(8rem,30%,23rem); height:57%; border:1px solid color-mix(in srgb,var(--panel-ink) 75%,transparent); border-radius:0; background:color-mix(in srgb,var(--panel-ink) 34%,transparent); color:var(--text); backface-visibility:visible; transition:transform .68s cubic-bezier(.2,.8,.2,1),opacity .45s; font-size:clamp(1.5rem,3.3vw,3.4rem); --panel-ink:#a898c3 }
-.service-drum button:nth-child(2) { --panel-ink:#84aaa0 }
-.service-drum button:nth-child(3) { --panel-ink:#bc907f }
-.service-drum button:nth-child(4) { --panel-ink:#869fc3 }
-.service-drum button[aria-pressed=true] { color:var(--text); border-color:var(--panel-ink) }
-.service-drum button span { display:block }
-.service-drum.dragging button { transition:none }
 .photo-marquee-section .portrait-poem { overflow:clip; width:min(100%,90rem) }
 .portrait-poem .portrait-line { height:clamp(13rem,26vw,24rem); min-height:0 }
 .portrait-poem .portrait-line p { max-width:92%; font:600 clamp(3rem,9vw,9rem)/.89 var(--font-display); letter-spacing:-.07em }
 .photo-marquee-section .portrait-poem .portrait-line figure:nth-of-type(n) { left:50%; right:auto; top:50%; width:clamp(4rem,16vw,14rem); aspect-ratio:4/5; border-radius:0; rotate:none; animation:none; translate:none }
 @media(max-width:680px) {
-  .service-drum button { padding:.5rem; width:33%; font-size:clamp(1.05rem,4.8vw,1.85rem) }
   .portrait-poem .portrait-line { height:clamp(12rem,46vw,18rem) }
 }
-@media(prefers-reduced-motion:reduce){ .service-drum button { transition:none } }
-.service-drum button,.service-drum button[aria-pressed=true] { background:transparent; border:0; box-shadow:none }
-.service-drum button:focus-visible { outline:2px solid currentColor; outline-offset:-3px }
 .testimonios[hidden] { display:none }
 .site-footer { isolation:isolate; background:var(--bg); border-top:0 }
 .site-footer .footer-content { max-width:96rem; margin:auto; padding-top:clamp(3rem,7vw,7rem) }
@@ -3024,14 +2968,7 @@ html:has(.coffee-intro[open]) { overflow:hidden }
   .site-header .nav-mobile, .site-header .nav-hamburger span { transition:none }
 }
 
-.service-drum button { transition:none; touch-action:pan-y }
 
-.service-edition > .service-folds + .service-folds {
-  border-top: 1px solid var(--border);
-}
-.service-edition:has(.drum-ready) .service-drum {
-  height: clamp(8rem, 17vw, 15rem);
-}
 .site-header .nav-controls .nav-hamburger,
 .site-header .nav-controls .theme-toggle,
 .site-header .nav-current,

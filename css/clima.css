@@ -14,11 +14,10 @@ body { transition:none }
 .solo-lector { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 
 /* ── Letra: Fraunces blanda y con peso, no de revista ── */
-.hero-title, .hero-lema, .encuentros h2, .colgado-tema, .sobre-mi-nombre, #servicios-titulo, .service-list summary, .proceso .section-title, .proceso .step-title,
-.portrait-poem .portrait-line p, .city-letter h2, .city-letter button, .city-map figcaption span, .footer-signature, .agenda-launch, .agenda-header h2, .agenda-content h3 {
+.hero-title, .hero-lema, .encuentros h2, .colgado-tema, .sobre-mi-nombre, #servicios-titulo, .service-list summary, .proceso h2, .frase, .portrait-poem .portrait-line p, .city-letter h2, .city-letter button, .city-map figcaption span, .footer-signature, .agenda-launch {
   font-variation-settings:"SOFT" 100,"WONK" 1 !important;
 }
-.hero-title, .encuentros h2, .sobre-mi-nombre, #servicios-titulo, .proceso.hilo-story .step-title, .city-letter h2 { font-weight:600; letter-spacing:-.05em; word-spacing:.13em }
+.hero-title, .encuentros h2, .sobre-mi-nombre, #servicios-titulo, .city-letter h2 { font-weight:600; letter-spacing:-.05em; word-spacing:.13em }
 .encuentros h2 { font-size:min(20.5vw,40svh) }
 .portrait-poem .portrait-line p { font-weight:700; letter-spacing:-.05em }
 .hero-lema { font-weight:400 }
@@ -29,8 +28,7 @@ body { transition:none }
 .letras .letra { translate:0 .7em; rotate:14deg; opacity:0; transform-origin:50% 90%; transition:translate .9s calc(var(--i)*32ms) cubic-bezier(.2,1.5,.4,1),rotate .9s calc(var(--i)*32ms) cubic-bezier(.2,1.5,.4,1),opacity .25s calc(var(--i)*32ms) }
 .letras .letra:nth-child(even) { rotate:-14deg }
 .letras.ya-entro .letra, .hero-title .letra { translate:0 0; rotate:0deg; opacity:1 }
-.hilo-story .step-title.letras .letra { translate:0 .7em; rotate:14deg; opacity:0 }
-.hilo-story .is-current .step-title.letras .letra { translate:0 0; rotate:0deg; opacity:1 }
+
 #servicios-titulo > *, #servicios-titulo > * > * { animation:none !important }
 
 /* ── Capítulos sin fondo propio: el color es de toda la página ── */
@@ -49,8 +47,7 @@ body { transition:none }
 }
 
 /* Proceso y contacto */
-.proceso.hilo-story .step-title { font-size:clamp(3rem,9.6vw,10rem) }
-.proceso .step-number { color:var(--text) }
+
 .city-letter :is(input,select,textarea) { border-bottom-width:2px }
 .city-letter button { font-weight:600 }
 
@@ -65,9 +62,29 @@ body { transition:none }
 .footer-social a { border-color:var(--border) }
 .footer-social a img { opacity:1 }
 .site-footer .footer-bottom, .site-footer .footer-bottom a { color:var(--text) }
-/* El botón de la agenda flota en esa esquina: la firma del estudio no debe quedar debajo */
-@media (min-width:651px) { .site-footer .footer-bottom { padding-right:clamp(7rem,12vw,11rem) } }
-@media (max-width:650px) { .site-footer .footer-content { padding-bottom:7rem } }
+
+/* Créditos: la cordillera de Andina se levanta con el mismo hilo */
+.site-footer .footer-legal, .footer-credit > span { font:500 clamp(1.05rem,1.25vw,1.3rem)/1.25 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.015em }
+.site-footer .footer-legal { margin:0; white-space:nowrap }
+.footer-credit { margin:0 }
+.footer-credit > span { display:block; font-style:italic }
+.footer-credit a { display:block; width:max-content }
+.footer-credit svg { display:block; width:100%; height:clamp(2.2rem,3.4vw,3.6rem); overflow:visible; color:var(--hilo) }
+.footer-estudio { display:block; font:700 clamp(2rem,3.5vw,3.7rem)/1.05 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1 !important; letter-spacing:-.05em; word-spacing:.08em; white-space:nowrap }
+@media (min-width:900px) {
+  .site-footer .footer-content { grid-template:1fr auto auto / 1fr auto; padding-bottom:2rem }
+  .site-footer .footer-signature { grid-column:1/-1 }
+  .site-footer .footer-social { grid-area:2/1; align-self:end; margin:0 0 1rem }
+  .site-footer .footer-bottom { display:contents }
+  .site-footer .footer-legal { grid-area:3/1; align-self:end }
+  /* El botón de la agenda flota en esa esquina: la firma del estudio no debe quedar debajo */
+  .footer-credit { grid-area:2/2/4/3; align-self:end; margin-right:clamp(8.5rem,12vw,12rem) }
+}
+@media (max-width:899px) {
+  .site-footer .footer-bottom { display:grid; justify-items:center; gap:1.6rem; text-align:center }
+  .footer-credit { order:-1 }
+  .site-footer .footer-content { padding-bottom:7rem }
+}
 
 /* Agenda */
 .agenda-launch span { padding:.35em .6em .4em; border-radius:2em; color:var(--text); background:var(--bg); -webkit-text-stroke:0; text-shadow:none }
@@ -81,3 +98,129 @@ body { transition:none }
 }
 @media (prefers-reduced-motion:reduce) { .letras .letra { translate:none; rotate:none; opacity:1; transition:none } }
 .proceso.hilo-story { scroll-margin-top:calc(-1 * var(--nav-h)) }
+
+/* El color de la agenda, el visor y el menú se funde como variable: así el navegador siempre repinta el fondo */
+@property --fondo { syntax:'<color>'; inherits:true; initial-value:#17121f }
+
+/* ── Agendamiento: el hilo enlaza el día elegido ── */
+.appointment-pages {
+  --fondo:#4a0f2b; --tinta:#ffe7da;
+  position:fixed; inset:0; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:0;
+  overflow:hidden auto; overscroll-behavior:contain; color:var(--tinta); background:var(--fondo); transition:--fondo .7s ease,color .5s ease;
+}
+.appointment-pages::backdrop { background:none }
+.agenda-layout { position:relative; isolation:isolate; min-height:100%; display:grid; grid-template-rows:auto auto 1fr; padding:max(1.4rem,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(1.6rem,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left)) }
+.agenda-hilo { position:absolute; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none }
+.appointment-pages button { color:inherit; background:none; border:0; cursor:pointer; font:inherit }
+.appointment-pages :focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:.3rem }
+.agenda-header { display:flex; align-items:center; justify-content:space-between }
+.agenda-header h2 { font:500 clamp(1.15rem,1.5vw,1.5rem)/1 var(--font-display); letter-spacing:-.02em }
+.agenda-header button { display:grid; place-items:center; width:48px; height:48px; margin-right:-.7rem; transition:rotate .6s var(--ease) }
+.agenda-header button:hover { rotate:90deg }
+.agenda-header svg { width:26px; height:26px }
+.agenda-months { display:flex; flex-wrap:wrap; gap:0 .3em; margin:clamp(.4rem,1.5svh,1.4rem) 0 clamp(1rem,3.5svh,2.6rem) -.04em; font:600 clamp(2rem,min(8.3vw,15svh),9rem)/1 var(--font-display); letter-spacing:-.05em }
+.agenda-months button { padding:0 0 .08em; text-transform:capitalize; opacity:.32; font-variation-settings:"SOFT" 100,"WONK" 1; transition:opacity .4s ease }
+.agenda-months button:hover { opacity:.7 }
+.agenda-months button[aria-pressed=true] { opacity:1; font-style:italic }
+.agenda-content { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:clamp(2rem,8vw,9rem) }
+.agenda-weekdays, .agenda-days { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:0; padding:0; list-style:none; text-align:center }
+.agenda-weekdays { margin-bottom:.4rem; font-size:.95rem }
+.agenda-days { row-gap:clamp(.35rem,2.4svh,1.6rem) }
+.agenda-days button {
+  width:100%; min-height:48px; padding:.06em 0 .1em; font:500 clamp(1.8rem,min(4.7vw,8.2svh),5rem)/1 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.04em;
+  transition:font-weight .35s ease,translate .5s var(--ease);
+}
+.agenda-days button:hover { font-weight:800; translate:0 -.08em }
+.agenda-days button[aria-pressed=true] { font-weight:900 }
+.agenda-hours h3 { margin:0 0 clamp(1rem,3svh,2rem); font:600 clamp(1.7rem,2.9vw,3.2rem)/1 var(--font-display); letter-spacing:-.04em }
+.agenda-hours ul { margin:0; padding:0; list-style:none }
+.agenda-hours li { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; padding:clamp(.28rem,1.05svh,.7rem) 0 }
+.agenda-hours time { font:500 clamp(1.4rem,min(2.3vw,4.4svh),2.5rem)/1.2 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; text-decoration:line-through wavy var(--puntada,currentColor) 2px }
+@media (max-width:768px) {
+  .agenda-content { grid-template-columns:minmax(0,1fr); gap:2.2rem }
+  .agenda-months { flex-wrap:nowrap; justify-content:space-between; font-size:7vw; gap:0 }
+  .agenda-months button { min-height:44px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .agenda-days li { animation:dia-salta .6s calc(var(--i)*16ms) cubic-bezier(.2,1.5,.4,1) both }
+  @keyframes dia-salta { from { opacity:0; transform:translateY(.9rem) rotate(8deg) scale(.7) } to { opacity:1; transform:none } }
+  .agenda-hours h3.cambia { animation:dia-salta .55s cubic-bezier(.2,1.5,.4,1) both }
+}
+
+/* ── Visor: las fotos cuelgan del hilo y se columpian ── */
+html:has(.visor[open]) { overflow:hidden }
+.visor {
+  --fondo:#4a0f2b; --tinta:#ffe7da;
+  position:fixed; inset:0; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:0; overflow:hidden;
+  color:var(--tinta); background:none; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; transition:--fondo .8s ease,color .5s ease;
+}
+.visor.arrastrando { cursor:grabbing }
+.visor::backdrop { background:none }
+.visor-fondo { position:absolute; inset:0; background:var(--fondo) }
+.visor-hilo { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.visor-hilo[hidden] { display:none }
+.visor-fotos { position:absolute; inset:0; margin:0; padding:0; list-style:none }
+.visor-fotos li { position:absolute; left:0; top:0; transform-origin:50% 0; will-change:transform }
+.visor-fotos li[hidden] { display:none }
+.visor-fotos img { width:100%; height:100%; object-fit:cover; -webkit-user-drag:none }
+.visor-cuenta { position:absolute; left:max(4vw,env(safe-area-inset-left)); bottom:max(2svh,env(safe-area-inset-bottom)); display:flex; align-items:baseline; gap:1.3rem; margin:0; font:500 clamp(1.1rem,1.6vw,1.6rem)/1 var(--font-display); pointer-events:none }
+.visor-numero { display:inline-block; font:700 min(17vw,27svh)/.8 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.06em; font-variant-numeric:lining-nums }
+.visor button { color:inherit; cursor:pointer }
+.visor :focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:.3rem }
+.visor-cerrar { position:absolute; z-index:3; top:max(1.2rem,env(safe-area-inset-top)); right:max(4vw,env(safe-area-inset-right)); display:grid; place-items:center; width:48px; height:48px; transition:rotate .6s var(--ease) }
+.visor-cerrar:hover { rotate:90deg }
+.visor-cerrar svg { width:26px; height:26px }
+.visor-pasos { position:absolute; z-index:3; right:max(4vw,env(safe-area-inset-right)); bottom:max(3svh,env(safe-area-inset-bottom)); display:flex; gap:clamp(.6rem,1.6vw,1.8rem) }
+.visor-pasos button { display:grid; place-items:center; width:clamp(4rem,6vw,6rem); height:56px; transition:translate .5s var(--ease) }
+.visor-antes:hover { translate:-.5rem 0 }
+.visor-despues:hover { translate:.5rem 0 }
+.visor-pasos svg { width:100%; height:auto }
+
+/* ── Párrafos: grandes, con una letra de carácter ── */
+.sobre-mi-presentacion p { font:400 clamp(1.25rem,1.75vw,1.8rem)/1.28 var(--font-body); letter-spacing:-.022em; text-wrap:pretty }
+.sobre-mi-presentacion { max-width:30rem }
+.sobre-mi-presentacion p + p { margin-block-start:.8em; font-weight:600 }
+.sobre-mi-profesion { font-size:clamp(1rem,1.25vw,1.2rem); line-height:1.15 }
+.service-body { max-width:min(100%,42rem) }
+.service-body p { font-size:clamp(1.2rem,1.65vw,1.7rem); line-height:1.3; letter-spacing:-.02em; text-wrap:pretty }
+.portrait-poem cite { font-family:var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1 }
+.servicio-temas { font-size:1rem; gap:.3rem 1.1rem; margin-block:1.1rem }
+.servicio-reserva, .sobre-cta { font-size:1.1rem; font-weight:500 }
+.suelta { display:inline-block; will-change:transform }
+
+/* ── Menú: el capítulo actual en la esquina; al abrir, una página de palabras ── */
+.site-header { position:fixed; z-index:100; top:max(1rem,env(safe-area-inset-top)); right:max(1.25rem,env(safe-area-inset-right)) }
+.menu-abrir { display:flex; align-items:center; gap:.7rem; min-height:48px; padding:.2rem 1rem .3rem 1.2rem; border-radius:3rem; color:var(--text); background:var(--bg); font:600 clamp(1.2rem,1.5vw,1.5rem)/1 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.03em }
+.menu-abrir b { display:inline-block; font-weight:inherit; white-space:nowrap }
+.menu-abrir svg { width:2.5rem; height:1.4rem; overflow:visible }
+.menu-abrir path { stroke:var(--hilo); stroke-width:2.6; stroke-linecap:round; transition:translate .6s cubic-bezier(.2,1.8,.4,1),scale .6s cubic-bezier(.2,1.8,.4,1); transform-origin:center }
+.menu-abrir:hover path { scale:1 -1.35 }
+.menu-abrir:hover path:first-of-type { translate:0 -1px }
+.menu-abrir:focus-visible { outline:2px solid var(--text); outline-offset:2px }
+html:has(.menu[open]) { overflow:hidden }
+.menu {
+  --fondo:#17121f; --tinta:#f3ece0;
+  position:fixed; inset:0; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:0; overflow:hidden auto; overscroll-behavior:contain;
+  color:var(--tinta); background:var(--fondo); transition:--fondo .6s ease,color .45s ease;
+}
+.menu::backdrop { background:none }
+.menu canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.menu canvas[hidden] { display:none }
+.menu nav { position:relative; min-height:100%; display:grid; align-items:center; padding:max(1.2rem,env(safe-area-inset-top)) 5vw max(1.2rem,env(safe-area-inset-bottom)) }
+.menu ul { margin:0; padding:0; list-style:none }
+.menu li { width:max-content }
+.menu-link { display:block; padding:.02em .06em .12em; font:600 min(11.4svh,9.5vw)/1 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.055em; word-spacing:.1em; opacity:.36; transform-origin:0 80%; transition:opacity .35s ease,translate .7s cubic-bezier(.2,1.6,.4,1) }
+.menu-link.elegida { opacity:1; font-style:italic; translate:.12em 0 }
+.menu-link:focus-visible { outline:none }
+.menu li:nth-child(2) { margin-left:7vw }
+.menu li:nth-child(3) { margin-left:2.5vw }
+.menu li:nth-child(4) { margin-left:13vw }
+.menu li:nth-child(5) { margin-left:5vw }
+.menu li:nth-child(6) { margin-left:17vw }
+.menu li:nth-child(7) { margin-left:9vw }
+.menu-cerrar { position:fixed; top:max(1rem,env(safe-area-inset-top)); right:max(1.6rem,env(safe-area-inset-right)); display:grid; place-items:center; width:48px; height:48px; color:inherit; transition:rotate .6s var(--ease) }
+.menu-cerrar:hover { rotate:90deg }
+.menu-cerrar svg { width:28px; height:28px }
+.menu-cerrar:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:.3rem }
+@media (max-aspect-ratio:9/10) { .menu-link { font-size:min(10.6svh,16.5vw); line-height:1.12 } }
+@media (max-width:650px) { .menu-abrir { padding:.2rem .8rem .3rem 1rem; gap:.55rem } .menu-abrir svg { width:2.1rem } }

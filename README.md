@@ -4,7 +4,7 @@ Landing page para Camila Bento, psicóloga clínica en Ciudad del Este,
 Paraguay. Sitio estático (HTML/CSS/JS), sin build ni dependencias de
 instalación — se sirve directo.
 
-Tipografía editorial (Fraunces + DM Sans), color que cambia por capítulo,
+Tipografía editorial (Fraunces + Bricolage Grotesque), color que cambia por capítulo,
 animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 
 ## Estructura
@@ -42,12 +42,14 @@ animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 
 ## Características
 
-- «El hilo»: dos manos sostienen una hebra roja en el hero; en el proceso, el nudo se desata con el scroll
+- «El hilo»: dos manos sostienen una hebra roja en el hero; en el proceso, una frase sale del nudo con el scroll; `js/union.js` lleva la hebra de una sección a otra
 - Fondo, texto e hilos cambian de color con el scroll y con cada tema de Servicios
-- Slider de fotos con lightbox (navegación por teclado, swipe en mobile)
+- Visor de fotos colgadas del hilo (`js/visor.js`): se arrastra, y responde a teclado, rueda y gestos
+- Menú a pantalla completa: el hilo subraya el capítulo elegido y lo tiñe con su color (`js/menu.js`)
+- Párrafos que se desenredan palabra por palabra con GSAP (`js/parrafos.js`)
 - Dos carruseles tipo marquee:
   - Especialidades — arrastrable (mouse/touch) con autoplay
-  - Fotografías — autoplay fijo, con lightbox integrado
+  - Fotografías — autoplay fijo, con visor integrado
 - Doodles SVG decorativos, con variantes de fondo a tamaño completo en mobile
 - Slots de animación Lottie listos para usar (ver abajo)
 - Totalmente responsive
@@ -59,7 +61,6 @@ El sitio carga `lottie-web` vía CDN y expone tres contenedores:
 | Selector | Estado | Fuente |
 |---|---|---|
 | `.footer-lottie` | Activo | `js/lottie-data.js` (`data-lottie-key="deep-learning"`) |
-| `#procesoLottie` | Vacío | `data-lottie-src` |
 | `#ctaBandLottie` | Vacío | `data-lottie-src` |
 
 Cada contenedor se activa automáticamente si tiene una fuente

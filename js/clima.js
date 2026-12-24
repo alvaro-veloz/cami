@@ -27,7 +27,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const byId = id => document.getElementById(id);
   const services = byId('servicios'), process = byId('proceso');
-  const topics = [...services.querySelectorAll('details')], steps = [...process.querySelectorAll('.proceso-step')];
+  const topics = [...services.querySelectorAll('details')];
   const chapters = [
     [byId('footer'), () => 'rojo'],
     [byId('contacto'), () => 'cielo'],
@@ -42,9 +42,9 @@
   let hovered, hoverTimer, name = 'noche', now = [...palettes.noche], frame = 0, previous = 0;
 
   function step() {
-    if (!process.classList.contains('hilo-story')) return Math.max(0, steps.findLastIndex(item => item.getBoundingClientRect().top < innerHeight * .6));
+    if (!process.classList.contains('hilo-story')) return 3;
     const progress = -process.getBoundingClientRect().top / Math.max(1, process.offsetHeight - innerHeight);
-    return Math.floor(Math.min(1, Math.max(0, progress * 1.08)) * 3.999);
+    return Math.floor(Math.min(1, Math.max(0, progress * 1.12)) * 3.999);
   }
   function choose() {
     for (const [section, pick] of chapters) if (section.getBoundingClientRect().top < innerHeight * .55) return pick();

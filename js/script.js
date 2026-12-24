@@ -22,44 +22,6 @@
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   /* ─────────────────────────────────────────
-     5. NAV
-  ───────────────────────────────────────── */
-  function initNav() {
-    const header    = document.getElementById('siteHeader');
-    const hamburger = document.getElementById('navHamburger');
-    const mobile    = document.getElementById('navMobile');
-
-    if (header) {
-      const syncHeader = () => {
-        header.classList.toggle('is-scrolled', window.scrollY > 40);
-      };
-
-      syncHeader();
-      window.addEventListener('scroll', syncHeader, { passive: true });
-      window.addEventListener('resize', syncHeader);
-      window.addEventListener('pageshow', syncHeader);
-    }
-
-    if (hamburger && mobile) {
-      function setMenu(open) {
-        hamburger.classList.toggle('is-open', open);
-        mobile.classList.toggle('is-open', open);
-        hamburger.setAttribute('aria-expanded', String(open));
-        hamburger.setAttribute('aria-label',open ? 'Cerrar menú' : 'Abrir menú');
-        mobile.setAttribute('aria-hidden',String(!open));
-        mobile.inert = !open;
-      }
-      setMenu(false);
-      hamburger.addEventListener('click',()=>setMenu(!mobile.classList.contains('is-open')));
-      mobile.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false);});
-      document.addEventListener('pointerdown',e=>{if(!header.contains(e.target))setMenu(false);});
-      document.addEventListener('keydown',e=>{
-        if(e.key==='Escape' && mobile.classList.contains('is-open')) {setMenu(false); hamburger.focus();}
-      });
-    }
-  }
-
-  /* ─────────────────────────────────────────
      6. TESTIMONIOS SLIDER
   ───────────────────────────────────────── */
   function initTestimonios() {
@@ -126,23 +88,6 @@
       });
     });
 
-    /* ── Proceso steps ── */
-    gsap.utils.toArray('[data-gsap-step]').forEach((el, i) => {
-      gsap.to(el, {
-        opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: i * 0.15,
-        scrollTrigger: { trigger: '.proceso-steps', start: 'top 80%', toggleActions: 'play none none none' },
-      });
-    });
-
-    /* ── Proceso connectors ── */
-    gsap.utils.toArray('.proceso-connector').forEach((el, i) => {
-      gsap.fromTo(el, { scaleX: 0, opacity: 0 }, {
-        scaleX: 1, opacity: 0.4, duration: 0.8, ease: 'power2.out',
-        transformOrigin: 'left center', delay: i * 0.2 + 0.4,
-        scrollTrigger: { trigger: '.proceso-steps', start: 'top 80%' },
-      });
-    });
-
     /* ── CTA Band ── */
 
 
@@ -181,27 +126,10 @@
   }
 
   /* ─────────────────────────────────────────
-     9. LOGO HOVER SPARKLE
-  ───────────────────────────────────────── */
-  function initLogoInteraction() {
-    const logo = document.querySelector('.nav-logo');
-    if (!logo || !window.matchMedia('(hover: hover)').matches) return;
-    logo.addEventListener('mouseenter', () => {
-      if (document.documentElement.getAttribute('data-theme') !== 'dark') return;
-      const glow = logo.querySelector('.brain-light-glow');
-      if (glow) glow.style.filter = 'drop-shadow(0 0 12px rgba(255,229,102,0.9)) drop-shadow(0 0 24px rgba(255,229,102,0.5))';
-    });
-    logo.addEventListener('mouseleave', () => {
-      const glow = logo.querySelector('.brain-light-glow');
-      if (glow) glow.style.filter = '';
-    });
-  }
-
-  /* ─────────────────────────────────────────
      10. ACTIVE NAV
   ───────────────────────────────────────── */
   function initActiveNav() {
-    const links = [...document.querySelectorAll('.nav-mobile-link')];
+    const links = [...document.querySelectorAll('.menu-link')];
     const currentLabel = document.querySelector('.nav-current');
     const sections = [...new Set(links.map(link=>document.querySelector(link.hash)))];
     let current, frame;
@@ -226,132 +154,8 @@
   }
 
   /* ─────────────────────────────────────────
-     11. BRAIN LIGHT — intensidad por scroll
-  ───────────────────────────────────────── */
-  function initBrainScrollEffect() {
-    const glow = document.querySelector('.brain-light-glow');
-    const rays = document.querySelector('.light-rays');
-    if (!glow) return;
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        if (document.documentElement.getAttribute('data-theme') !== 'dark') { ticking = false; return; }
-        const max   = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-        glow.style.filter = `drop-shadow(0 0 ${4 + ratio * 14}px rgba(255,229,102,${0.5 + ratio * 0.4}))`;
-        if (rays) rays.style.opacity = 0.6 + ratio * 0.4;
-        ticking = false;
-      });
-    }, { passive: true });
-  }
-
-  /* ─────────────────────────────────────────
      12. MAIN
   ───────────────────────────────────────── */
-  /* ─────────────────────────────────────────
-     LIGHTBOX
-  ───────────────────────────────────────── */
-  function initLightbox() {
-    const lightbox   = document.getElementById('lightbox');
-    const lbImg      = document.getElementById('lightboxImg');
-    const lbCounter  = document.getElementById('lightboxCounter');
-    const lbClose    = document.getElementById('lightboxClose');
-    const lbBackdrop = document.getElementById('lightboxBackdrop');
-    const lbPrev     = document.getElementById('lightboxPrev');
-    const lbNext     = document.getElementById('lightboxNext');
-    if (!lightbox || !lbImg) return;
-
-    // El marquee tiene el track duplicado x2 para el loop infinito, así
-    // que tomamos solo las fotos únicas (las no-duplicadas) como fuente,
-    // pero dejamos clickeables TODAS las tarjetas (reales y copias),
-    // cada una apuntando a su foto real por data-lightbox-index.
-    let activeSet = [];
-    let current = 0;
-    let opener;
-    let navigationTimer;
-
-    function openAt(idx, set, trigger) {
-      opener = trigger;
-      activeSet = set;
-      const total = activeSet.length;
-      if (!total) return;
-      current = ((idx % total) + total) % total;
-      const src = activeSet[current].src;
-      const alt = activeSet[current].alt;
-      lbImg.src = src;
-      lbImg.alt = alt;
-      if (lbCounter) lbCounter.textContent = `${current + 1} / ${total}`;
-      if (!lightbox.open) lightbox.showModal();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (lightbox.open) lightbox.classList.add('is-open');
-        });
-      });
-    }
-
-    function close() {
-      clearTimeout(navigationTimer);
-      lightbox.classList.remove('is-open');
-      lightbox.close();
-      lbImg.style.opacity = '';
-      lbImg.style.transform = '';
-      opener?.focus({ preventScroll: true });
-    }
-
-    function navTo(idx) {
-      const total = activeSet.length;
-      if (!total) return;
-      lbImg.style.opacity   = '0';
-      lbImg.style.transform = 'scale(0.95)';
-      clearTimeout(navigationTimer);
-      navigationTimer = setTimeout(() => {
-        current = ((idx % total) + total) % total;
-        lbImg.src = activeSet[current].src;
-        lbImg.alt = activeSet[current].alt;
-        if (lbCounter) lbCounter.textContent = `${current + 1} / ${total}`;
-        lbImg.style.opacity   = '1';
-        lbImg.style.transform = 'scale(1)';
-      }, 180);
-    }
-
-    lbImg.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
-
-    // Fotos del segundo marquee — reales y copias abren la misma foto real
-    const gallery = document.querySelector('.portrait-poem');
-    gallery?.addEventListener('click', event => {
-      const image = event.target.closest('img[data-lightbox-index]');
-      if (!image) return;
-      const portraits = [...gallery.querySelectorAll('figure img')];
-      openAt(portraits.indexOf(image), portraits, image);
-    });
-
-    if (lbClose)    lbClose.addEventListener('click', close);
-    if (lbBackdrop) lbBackdrop.addEventListener('click', close);
-    lightbox.addEventListener('cancel', event => {
-      event.preventDefault();
-      close();
-    });
-
-    if (lbPrev) lbPrev.addEventListener('click', () => navTo(current - 1));
-    if (lbNext) lbNext.addEventListener('click', () => navTo(current + 1));
-
-    document.addEventListener('keydown', e => {
-      if (!lightbox.open) return;
-      if (e.key === 'ArrowLeft')  navTo(current - 1);
-      if (e.key === 'ArrowRight') navTo(current + 1);
-    });
-
-    let lbTx = 0;
-    lightbox.addEventListener('touchstart', e => { lbTx = e.touches[0].clientX; }, { passive: true });
-    lightbox.addEventListener('touchend', e => {
-      const d = lbTx - e.changedTouches[0].clientX;
-      if (Math.abs(d) > 50) navTo(d > 0 ? current + 1 : current - 1);
-    }, { passive: true });
-
-  }
-
   /* ─────────────────────────────────────────
      13. LOTTIE — slots opcionales
      Se activan solos cuando el contenedor tiene
@@ -403,24 +207,10 @@
   }
 
   function main() {
-    const aboutCopy = document.querySelector('.sobre-mi-presentacion');
-    if (aboutCopy && 'IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        aboutCopy.classList.replace('is-waiting', 'is-visible');
-        observer.disconnect();
-      }, { threshold: 0.28 });
-      aboutCopy.classList.add('is-waiting');
-      observer.observe(aboutCopy);
-    }
-    initNav();
     initTestimonios();
     initMagneticButtons();
-    initLogoInteraction();
     initActiveNav();
-    initBrainScrollEffect();
     initLottieSlots();
-    initLightbox();
     waitForGSAP(initGSAP);
   }
 

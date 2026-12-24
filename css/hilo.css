@@ -4,6 +4,11 @@
 :root { --hilo:#E5484D }
 [data-theme="light"] { --hilo:#B4202B }
 
+/* Un solo lienzo detrás de todo lleva el hilo de sección en sección (js/union.js) */
+.hilo-union { position:fixed; left:0; top:0; z-index:-1; width:100%; height:100lvh; pointer-events:none }
+.hilo-union[hidden] { display:none }
+body { background:none }
+
 /* ── Carga: el vapor del café es la hebra que después sostienen las manos ──
    Taza: From Uiverse.io by esraaabdel-kareem - https://uiverse.io/esraaabdel-kareem/bad-dragonfly-54
    MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) */
@@ -149,10 +154,6 @@ html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select
 @media (hover:hover) and (min-width:900px) {
   .service-list details:not([open]) summary:hover { color:var(--text); translate:.18em 0 }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .service-list details[open] .service-body { animation:tema-entra .6s var(--ease) both }
-  @keyframes tema-entra { from { opacity:0; transform:translateY(.8rem) } to { opacity:1; transform:none } }
-}
 @media (max-width:899px) {
   .service-edition { grid-template-columns:minmax(0,1fr) }
   .service-knot { display:none }
@@ -160,39 +161,20 @@ html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select
   .service-body canvas { height:min(72vw,20rem); margin-bottom:1rem }
 }
 
-/* ── Proceso: el nudo se desata con el scroll ── */
-.proceso-hilo { display:none }
-.process-ink { color:var(--hilo) }
-.proceso .section-title em { color:inherit }
-.proceso .step-number { color:var(--hilo); font-size:1rem; letter-spacing:.02em; font-weight:400 }
-.proceso .step-desc { color:var(--text-soft); font-size:1rem; line-height:1.6 }
-
-.proceso.hilo-story {
-  height:480svh; padding:0; overflow:clip;
-  background:linear-gradient(transparent,var(--bg) 55svh,var(--bg) calc(100% - 55svh),transparent);
-}
-.proceso.hilo-story > .container { position:sticky; top:0; height:100svh; display:block }
-.hilo-story .proceso-hilo { display:block; position:absolute; top:0; left:50%; width:100vw; height:100%; transform:translateX(-50%); pointer-events:none }
-.hilo-story .proceso-header { position:relative; top:auto; padding-top:calc(var(--nav-h) + 1.5svh) }
-.hilo-story #proceso-titulo { font-size:clamp(1.5rem,2.3vw,2.4rem); margin:0 }
-.hilo-story #proceso-titulo em { display:block }
-.hilo-story #proceso-titulo br { display:none }
-.hilo-story .process-ink { display:none }
-.proceso.hilo-story .proceso-steps { position:absolute; inset:auto var(--safe-inline) clamp(1.75rem,5svh,3.5rem); display:grid }
-.proceso.hilo-story .proceso-step {
-  grid-area:1/1; display:block; align-self:end; padding:0; border:0; opacity:0; transform:translateY(1.6rem);
-  transition:opacity .28s ease,transform .7s var(--ease);
-}
-.proceso.hilo-story .proceso-step.is-past { transform:translateY(-1.2rem) }
-.proceso.hilo-story .proceso-step.is-current { opacity:1; transform:none; transition-delay:.16s }
-.proceso.hilo-story .step-title { font-size:clamp(3rem,8.4vw,8.5rem); line-height:.92; letter-spacing:-.06em; margin:.1em 0 .22em -.04em; animation:none }
-.proceso.hilo-story .step-desc { max-width:46ch; font-size:clamp(1rem,1.2vw,1.2rem) }
-
-@media (max-width:768px) {
-  .proceso.hilo-story { height:400svh }
-  .proceso.hilo-story .proceso-steps { bottom:7.5rem }
-  .proceso.hilo-story .step-title { font-size:clamp(2.6rem,13.5vw,5rem) }
-}
+/* ── Proceso: una frase montada en la hebra que sale del nudo ── */
+.proceso { padding:clamp(5rem,12vw,10rem) clamp(1.5rem,5vw,5rem); overflow:clip }
+.proceso h2 { margin:0; color:var(--text); font:500 clamp(1.5rem,2.3vw,2.4rem)/1.1 var(--font-display); letter-spacing:-.03em }
+.proceso h2 em { display:block }
+/* Sin animación la frase se lee entera */
+.frase { max-width:17ch; margin:2rem 0 0; font:600 clamp(2.4rem,6.6vw,7rem)/1 var(--font-display); letter-spacing:-.045em; text-wrap:balance }
+.frase-letras { display:none }
+.proceso.hilo-story { height:560svh; padding:0; overflow:clip }
+.hilo-story .proceso-escena { position:sticky; top:0; height:100svh; overflow:clip }
+.hilo-story h2 { position:absolute; z-index:1; left:clamp(1.5rem,5vw,5rem); top:calc(var(--nav-h) + 1.5svh) }
+.hilo-story .frase { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%) }
+.hilo-story .frase-letras { display:block; position:absolute; inset:0; pointer-events:none; font:700 min(8.3vw,20svh)/1 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1 }
+.frase-letras span { position:absolute; left:0; top:0; transform-origin:50% 86%; white-space:pre; will-change:transform }
+@media (max-width:768px) { .hilo-story .frase-letras { font-size:12.4vw } .proceso.hilo-story { height:480svh } }
 
 /* ── Galería: la frase queda libre y las fotos giran en su propia franja ── */
 .portrait-poem .portrait-line {

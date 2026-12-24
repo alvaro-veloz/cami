@@ -116,15 +116,15 @@
       gl.uniform1f(u.mask, 0); gl.drawArrays(gl.POINTS, first, geometry.points);
       gl.depthMask(true);
     };
-    // path: [x, y, z, …] en píxeles CSS. trim: fracción visible de la hebra.
+    // path: [x, y, z, …] en píxeles CSS. radius: grosor, o [inicial, final]. from/to: fracción visible de la hebra.
     stage.drawThread = (path, radius, color, from = 0, to = 1) => {
-      const count = path.length / 3;
+      const count = path.length / 3, [thin, thick] = Array.isArray(radius) ? radius : [radius, radius];
       if (strip.length < count * 10) strip = new Float32Array(count * 10);
       let length = 0;
       for (let i = 0; i < count; i++) {
         const p = i * 3, a = Math.max(0, i - 1) * 3, b = Math.min(count - 1, i + 1) * 3;
         let nx = path[a + 1] - path[b + 1], ny = path[b] - path[a];
-        const l = Math.hypot(nx, ny) || 1; nx *= radius / l; ny *= radius / l;
+        const l = Math.hypot(nx, ny) || 1, size = mix(thin, thick, i / (count - 1)); nx *= size / l; ny *= size / l;
         if (i) length += Math.hypot(path[p] - path[p - 3], path[p + 1] - path[p - 2], path[p + 2] - path[p - 1]);
         strip.set([path[p] + nx, path[p + 1] + ny, path[p + 2], 1, length,
           path[p] - nx, path[p + 1] - ny, path[p + 2], -1, length], i * 10);
@@ -136,7 +136,7 @@
       attribute(thread.program, 'ribbon', 2, gl.FLOAT, false, 20, 12);
       gl.uniform2f(thread.uniforms.view, stage.width, stage.height);
       gl.uniform2f(thread.uniforms.trim, from * length, to * length);
-      gl.uniform1f(thread.uniforms.radius, radius);
+      gl.uniform1f(thread.uniforms.radius, (thin + thick) / 2);
       gl.uniform3fv(thread.uniforms.color, color);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, count * 2);
     };
@@ -462,12 +462,16 @@
         steam ? mix(smooth(0, 1, steam), 1, smooth(0, .5, entrance)) : loading ? 0 : smooth(.3, 1, entrance));
     });
 
-    // «Sobre mí» queda fijo debajo del hero: su enlace va a donde termina la apertura.
+    // «Sobre mí» queda fijo debajo del hero: su enlace va a donde termina la apertura y el texto ya se lee.
+    hilo.irASobreMi = behavior => {
+      const top = intro.getBoundingClientRect().top + scrollY + intro.offsetHeight - frameBox.offsetHeight;
+      const sewing = document.querySelector('.con-costura') ? frameBox.offsetHeight * .5 : 0;
+      scrollTo({ top: reduced.matches ? document.getElementById('sobre-mi').getBoundingClientRect().top + scrollY : top + sewing, behavior });
+    };
     document.addEventListener('click', event => {
       if (reduced.matches || !event.target.closest('a[href="#sobre-mi"]')) return;
       event.preventDefault();
-      const top = intro.getBoundingClientRect().top + scrollY + intro.offsetHeight - frameBox.offsetHeight;
-      scrollTo({ top, behavior: 'smooth' });
+      hilo.irASobreMi('smooth');
       document.getElementById('sobre-mi').focus({ preventScroll: true });
     });
 
@@ -566,7 +570,11 @@
         const rx = x * cy + z * sy, rz = z * cy - x * sy;
         path[k] = w / 2 + rx * size; path[k + 1] = h / 2 + (y * ct - rz * st) * size; path[k + 2] = (y * st + rz * ct) * size;
       }
-      stage.drawThread(path, clamp(size * .0135, 1.9, 4), tinte);
+      const radius = clamp(size * .0135, 1.9, 4);
+      stage.drawThread(path, radius, tinte);
+      // Las dos puntas del nudo, y hacia dónde siguen, para que js/union.js las continúe.
+      const loose = (tip, inner) => { const x = path[tip * 3] - path[inner * 3], y = path[tip * 3 + 1] - path[inner * 3 + 1], l = Math.hypot(x, y) || 1; return [path[tip * 3] + x / l * size * .3, path[tip * 3 + 1] + y / l * size * .3]; };
+      puntas.servicios = { canvas, radius, start: [path[0], path[1]], before: loose(0, 12), end: [path[COUNT * 3 - 3], path[COUNT * 3 - 2]], after: loose(COUNT - 1, COUNT - 13) };
     });
 
     function show(name) {
@@ -593,63 +601,91 @@
     place();
   }
 
-  /* ── Proceso ────────────────────────────── */
+  /* ── Proceso ──────────────────────────────
+     Una frase viaja montada en la hebra: entra enredada en el nudo y sale legible por la izquierda. */
   function initProcess() {
     const section = document.getElementById('proceso');
-    const canvas = section.querySelector('.proceso-hilo');
-    const steps = [...section.querySelectorAll('.proceso-step')];
+    // La hebra se dibuja en el lienzo común de js/union.js.
+    const { stage, canvas } = union, scene = section.querySelector('.proceso-escena'), board = section.querySelector('.frase-letras');
     const roomy = matchMedia('(min-height: 540px) and (prefers-reduced-motion: no-preference)');
-    const stage = createStage(canvas);
     if (!stage) return;
 
-    const pointer = trackPointer(section);
-    const path = new Float32Array(2200 * 3);
-    const turnsAt = [8.5, 3.6, 1.05, 0];
-    let clock = 0, eased, active = -1, lineY = 0, lastY = null, pluck = 0, pluckTime = 0, loose = 1;
+    const letters = [];
+    for (const char of section.querySelector('.frase').textContent.trim()) {
+      const el = document.createElement('span');
+      el.textContent = char; if (char !== ' ') board.append(el);
+      letters.push({ el, char, width: 0 });
+    }
+    const pointer = trackPointer(section), COUNT = 2200;
+    const path = new Float32Array(COUNT * 3), arc = new Float32Array(COUNT);
+    let clock = 0, eased, lineY = 0, lastY = null, pluck = 0, pluckTime = 0, loose = 1, size = 0, total = 0;
 
     section.addEventListener('pointermove', event => {
       const y = event.clientY;
-      // Con la hebra ya tensa, cruzarla con el cursor la hace vibrar.
-      if (lastY !== null && loose < .2 && (lastY - lineY) * (y - lineY) < 0) {
-        pluck = clamp(y - lastY, -34, 34); pluckTime = 0;
-      }
+      // Con la hebra casi suelta, cruzarla con el cursor la hace vibrar con letras y todo.
+      if (lastY !== null && loose < 1.2 && (lastY - lineY) * (y - lineY) < 0) { pluck = clamp(y - lastY, -40, 40); pluckTime = 0; }
       lastY = y;
     }, { passive: true });
     section.addEventListener('pointerleave', () => { lastY = null; });
 
+    function measure() {
+      size = parseFloat(getComputedStyle(board).fontSize); total = 0;
+      for (const letter of letters) { letter.width = letter.char === ' ' ? size * .3 : letter.el.offsetWidth - size * .035; total += letter.width; }
+    }
+
     const schedule = loop(section, dt => {
-      if (!section.classList.contains('hilo-story') || !stage.begin()) return;
-      const travel = section.offsetHeight - innerHeight;
-      const progress = clamp(-section.getBoundingClientRect().top / Math.max(1, travel));
-      eased = eased === undefined ? progress : eased + (progress - eased) * (1 - Math.exp(-9 * dt));
+      if (!section.classList.contains('hilo-story')) return;
+      const progress = clamp(-section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - innerHeight));
+      eased = eased === undefined ? progress : eased + (progress - eased) * (1 - Math.exp(-8 * dt));
       clock += dt; pluckTime += dt; pointer.step(dt);
+      if (!total) measure();
 
-      const chapter = clamp(progress * 1.08) * 3.999, current = Math.floor(chapter);
-      if (current !== active) {
-        active = current;
-        steps.forEach((step, i) => { step.classList.toggle('is-current', i === active); step.classList.toggle('is-past', i < active); });
-      }
-      const place = clamp(eased * 1.12) * 3, from = Math.min(2, Math.floor(place));
-      const turns = mix(turnsAt[from], turnsAt[from + 1], smooth(.12, .95, place - from));
-      loose = turns;
-
-      const { width: w, height: h } = stage, wide = w > 768;
-      lineY = h * (wide ? .4 : .39);
-      const slack = Math.min(1, turns);
-      const centerX = w * (wide ? .6 : .5);
-      knot(path, 0, 2200, [-30, lineY + h * .1 * slack], [w + 30, lineY - h * .07 * slack], {
-        turns, centerX, centerY: lineY,
-        radius: (wide ? Math.min(w * .17, h * .235) : Math.min(w * .32, h * .17)) * mix(.82, 1, smooth(0, 6, turns)),
-        sag: h * .03 * slack, spin: clock * .13 + pointer.easeX * .45, tilt: .3 + pointer.easeY * .3,
-        wave: pluck * Math.exp(-pluckTime * 2.6) * Math.cos(pluckTime * 34),
+      const w = scene.clientWidth, h = scene.clientHeight, wide = w > 768, p = clamp(eased / .93);
+      const turns = 5.2 * (1 - clamp(p / .9)) ** 1.15, slack = Math.min(1, turns);
+      const centerX = w * (wide ? .7 : .62), radius = (wide ? Math.min(w * .17, h * .3) : Math.min(w * .36, h * .2)) * mix(.8, 1, smooth(0, 4, turns));
+      lineY = h * (wide ? .56 : .5); loose = turns;
+      knot(path, 0, COUNT, [-40, lineY + h * .03 * slack], [w + 40, lineY - h * .06 * slack], {
+        turns, centerX, centerY: lineY - h * .02 * slack, radius,
+        sag: h * .02 * slack, spin: clock * .1 + pointer.easeX * .4, tilt: .3 + pointer.easeY * .3,
+        wave: pluck * Math.exp(-pluckTime * 2.4) * Math.cos(pluckTime * 30) + Math.sin(clock * 1.1) * 3 * (1 - slack),
       });
-      stage.drawThread(path, wide ? clamp(w * .0026, 3, 4.6) : 2.5, tinte);
+      union.proceso = { path, scene, radius: wide ? clamp(w * .0022, 2.6, 4) : 2 };
+      union.pintar?.();
+
+      for (let i = 1; i < COUNT; i++) arc[i] = arc[i - 1] + Math.hypot(path[i * 3] - path[i * 3 - 3], path[i * 3 + 1] - path[i * 3 - 2]);
+      const length = arc[COUNT - 1];
+      let k = 1;
+      const at = s => {
+        if (s <= 0) return [path[0] + s, path[1]];
+        if (s >= length) return [path[COUNT * 3 - 3] + s - length, path[COUNT * 3 - 2]];
+        while (k < COUNT - 1 && arc[k] < s) k++;
+        while (k > 1 && arc[k - 1] > s) k--;
+        const t = (s - arc[k - 1]) / (arc[k] - arc[k - 1] || 1), a = k * 3 - 3, b = k * 3;
+        return [mix(path[a], path[b], t), mix(path[a + 1], path[b + 1], t)];
+      };
+      // Dentro del nudo las letras se achican; al salir recuperan su tamaño.
+      const gate = centerX - radius * 1.25 + 40, room = radius * .9;
+      let s = mix(w * (wide ? .12 : .1) + 40, w * .955 + 40 - total, p);
+      for (const letter of letters) {
+        const scale = mix(1, .36, smooth(gate - room, gate + room * .6, s) * slack), step = letter.width * scale;
+        if (letter.char !== ' ') {
+          const [x, y] = at(s + step / 2), hidden = x < -size || x > w + size;
+          if (hidden !== letter.hidden) { letter.hidden = hidden; letter.el.style.visibility = hidden ? 'hidden' : ''; }
+          if (!hidden) {
+            const [ax, ay] = at(s), [bx, by] = at(s + step);
+            letter.el.style.transform = `translate(${(x - letter.width / 2 - size * .0175).toFixed(1)}px,${(y - size * .9).toFixed(1)}px) rotate(${Math.atan2(by - ay, bx - ax).toFixed(3)}rad) scale(${scale.toFixed(3)})`;
+          }
+        }
+        s += step;
+      }
     });
 
-    const measure = () => { section.classList.toggle('hilo-story', roomy.matches && !canvas.hidden); schedule(); };
-    canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; measure(); });
-    roomy.addEventListener('change', measure);
-    measure();
+    const arrange = () => { section.classList.toggle('hilo-story', roomy.matches && !canvas.hidden); total = 0; schedule(); };
+    canvas.addEventListener('webglcontextlost', () => { canvas.hidden = true; arrange(); });
+    roomy.addEventListener('change', arrange);
+    addEventListener('resize', () => { total = 0; });
+    document.fonts.ready.then(() => { total = 0; });
+    arrange();
   }
 
   /* ── Contacto ───────────────────────────── */
@@ -705,11 +741,14 @@
       const tip = Math.round(clamp(eased) * (COUNT - 1)) * 3;
       map.style.setProperty('--trazo', eased > .995 ? '130%' : ((path[tip] - left) / frame.width * 100).toFixed(1) + '%');
       stage.drawThread(path, wide ? clamp(stage.width * .0021, 2.4, 3.6) : 2.2, tinte, 0, eased);
+      puntas.contacto = { wide, ready: eased > .98, end: [path[COUNT * 3 - 3], path[COUNT * 3 - 2]] };
     });
   }
 
   // js/costura.js y js/colgados.js dibujan sus hilos con el mismo render.
-  window.hilo = { tinte, createStage, loop, trackPointer, soften, clamp, mix, smooth };
+  const puntas = {}, lienzo = document.querySelector('.hilo-union');
+  const union = { canvas: lienzo, stage: createStage(lienzo), proceso: null, pintar: null };
+  window.hilo = { tinte, puntas, union, createStage, loop, trackPointer, soften, clamp, mix, smooth };
 
   initHero();
   initServices();

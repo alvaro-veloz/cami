@@ -164,6 +164,7 @@
       // En pantallas angostas sale por el costado para no cruzar el texto.
       const path = loose('out', last, beside ? [last[0] - width * .08, stage.height + 90] : [stage.width + 90, last[1] + 8], beside ? 0 : 9);
       stage.drawThread(path, radius, color, 0, leaving);
+      if (beside) hilo.puntas.costura = { x: mix(last[0], last[0] - width * .08, (stage.height - last[1]) / (stage.height + 90 - last[1])) , radius, ready: leaving > .9 };
       eye = tipOf(path, leaving); heading = beside ? Math.PI / 2 : 0;
     }
     needle.style.transform = `translate(${eye[0].toFixed(1)}px,${eye[1].toFixed(1)}px) rotate(${heading.toFixed(3)}rad)`;

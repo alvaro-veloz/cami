@@ -21,7 +21,7 @@
   function build() {
     items = [...gallery.querySelectorAll('figure img')].map(thumb => {
       const el = document.createElement('li'), image = new Image();
-      image.src = thumb.src; image.alt = thumb.alt; image.decoding = 'async'; image.draggable = false;
+      image.src = thumb.dataset.grande || thumb.src; image.alt = thumb.alt; image.decoding = 'async'; image.draggable = false;
       el.append(image); list.append(el);
       return { el, thumb, aspect: thumb.naturalWidth / thumb.naturalHeight || .75, angle: 0, spin: 0, x: null };
     });

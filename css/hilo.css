@@ -195,6 +195,7 @@ html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select
 .photo-marquee-section .portrait-poem .portrait-line figure:nth-of-type(n) {
   left:50%; right:auto; top:calc(100% - var(--franja)/2); width:auto; height:var(--foto); aspect-ratio:4/5;
   border-radius:0; rotate:none; translate:none; animation:none;
+  transition:none; /* js/carousels.js mueve cada cuadro: una transición encima lo haría volver a empezar */
 }
 @media (min-width:681px) { .portrait-poem .portrait-line p { word-spacing:.13em } }
 /* Dos tintas para todas las fotos: sombras ciruela y luces crema. El color original vuelve al señalarlas y en el visor. */
@@ -202,6 +203,14 @@ html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select
 .portrait-line figure::before, .portrait-line figure::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; transition:opacity .5s ease }
 .portrait-line figure::before { background:#2a1830; mix-blend-mode:lighten }
 .portrait-line figure::after { background:#f3dfd3; mix-blend-mode:multiply }
+.portrait-line picture { display:contents }
+/* En el teléfono las tintas ya vienen en la foto: girarla no obliga a recalcular nada. .sombra oscurece las de atrás. */
+@media (hover:none) and (pointer:coarse) {
+  .portrait-line figure { will-change:transform; backface-visibility:hidden }
+  .portrait-line figure img { filter:none }
+  .portrait-line figure::before, .portrait-line figure::after { content:none }
+  .portrait-line .sombra { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; will-change:opacity }
+}
 @media (hover:hover) {
   .portrait-line figure:hover img { filter:none }
   .portrait-line figure:hover::before, .portrait-line figure:hover::after { opacity:0 }

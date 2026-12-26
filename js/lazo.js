@@ -1,7 +1,7 @@
 /* El lazo: en vez de subrayar los enlaces y botones, el hilo rodea las palabras, como el día elegido en la agenda.
    Se ata al aparecer y se aprieta al señalarlo. */
 (() => {
-  const links = document.querySelectorAll('.sobre-cta, .servicio-reserva, .city-letter button');
+  const links = document.querySelectorAll('.sobre-cta, .servicio-reserva, .city-letter button, .carta-modo span');
   if (!links.length || !window.ResizeObserver || !window.IntersectionObserver) return;
   const NS = 'http://www.w3.org/2000/svg';
 
@@ -44,7 +44,9 @@
       svg.append(path);
     }
     link.lazo = i * 1.7; link.classList.add('con-lazo'); link.append(svg);
-    size.observe(link); seen.observe(link);
+    size.observe(link);
+    if (link.closest('.carta-modo')) return; // Ahí el lazo marca la opción elegida.
+    seen.observe(link);
     link.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') window.sonido?.tensar?.(.35); });
   });
 })();

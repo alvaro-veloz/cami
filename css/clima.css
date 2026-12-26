@@ -48,7 +48,6 @@ body { transition:none }
 
 /* Proceso y contacto */
 
-.city-letter :is(input,select,textarea) { border-bottom-width:2px }
 .city-letter button { font-weight:600 }
 .city-letter button.con-lazo { justify-self:start; margin:1.4rem 0 1rem 1.3rem; padding:.55rem .15rem; background:none }
 

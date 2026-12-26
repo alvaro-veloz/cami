@@ -238,22 +238,39 @@ html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select
 .city-letter { position:relative; z-index:1; width:min(100%,38rem); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.1rem 1.8rem }
 .city-letter h2 { grid-column:1/-1; width:fit-content; margin:0 0 2.2rem; font:400 clamp(3.4rem,6.6vw,7rem)/.9 var(--font-display); letter-spacing:-.06em }
 .city-letter h2 span { display:block }
-.city-letter label { display:grid; align-content:start; gap:.5rem; font-size:.95rem; color:var(--text-soft) }
-.city-letter :is(input,select,textarea) {
-  min-width:0; width:100%; min-height:44px; padding:.45rem 0; color:var(--text); background:transparent;
-  border:0; border-bottom:1px solid var(--text-muted); border-radius:0; font:400 1.1rem/1.5 var(--font-body); color-scheme:dark; transition:border-color .25s ease;
+/* La carta: se completa escribiendo sobre hebras (js/carta.js) */
+.city-letter { font:500 clamp(1.45rem,2vw,2rem)/1.3 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.02em; color:var(--text) }
+.carta-linea { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:.1em .45em }
+.carta-mensaje { display:block }
+.renglon { position:relative; flex:1 1 7em; min-width:0; display:block }
+.renglon :is(input,textarea) {
+  display:block; width:100%; min-width:0; min-height:48px; margin:0; padding:0 .1em; border:0; border-radius:0; outline:none; background:none; box-sizing:border-box;
+  color:var(--text); font:italic 500 1em/1.3 var(--font-display); letter-spacing:inherit; caret-color:var(--hilo);
 }
-[data-theme="light"] .city-letter :is(input,select,textarea) { color-scheme:light }
-.city-letter :is(input,select,textarea):is(:hover,:focus) { border-color:var(--hilo) }
-.city-letter option { color:var(--text); background:var(--bg-surface) }
-.city-letter textarea { resize:vertical }
-.city-letter textarea::placeholder { color:var(--text-soft); opacity:.8 }
-.city-message, .city-letter button { grid-column:1/-1 }
+.renglon textarea { line-height:1.75em; resize:none; overflow:hidden }
+.renglon ::placeholder { color:var(--text-soft); opacity:.75 }
+.renglon svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none }
+.renglon path { fill:none; stroke:var(--hilo); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
+.renglon .torsion { stroke:#000; stroke-dasharray:1.2 4.6; stroke-linecap:butt; opacity:.24 }
+.renglon:focus-within path.hebra { stroke-width:3.4 }
+.renglon:focus-within path.torsion { stroke-width:3.4 }
+.carta-modo { grid-column:1/-1; min-width:0; margin:0; padding:0; border:0; display:flex; flex-wrap:wrap; gap:.5rem 2.6rem }
+.carta-modo legend { float:left; width:100%; padding:0; margin-bottom:.5rem }
+.carta-modo label { position:relative; cursor:pointer; margin-left:.9rem }
+.carta-modo input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer }
+.carta-modo span { display:inline-block; min-height:44px; padding:.3rem .1rem; font-style:italic; color:var(--text-soft); transition:color .3s ease }
+.carta-modo span.con-lazo { margin:0; padding:.3rem .1rem; color:var(--text-soft) }
+.carta-modo label:hover span, .carta-modo input:checked + span { color:var(--text) }
+.carta-modo .lazo-hebra { transition-duration:.35s }
+.carta-modo input:checked + span .lazo-hebra { stroke-dashoffset:0; transition:stroke-dashoffset .8s cubic-bezier(.6,0,.2,1) }
+.carta-modo input:checked + span .lazo-torsion { opacity:.24; transition:opacity .4s ease .75s }
+.carta-modo input:focus-visible + span { outline:2px solid var(--hilo); outline-offset:.8rem }
+.letter-receipt { font:500 1.05rem/1.5 var(--font-body); font-variation-settings:normal; letter-spacing:0 }
 .city-letter button {
-  justify-self:start; min-height:44px; padding:.35rem 0; color:var(--text); font:400 clamp(1.5rem,2vw,2rem)/1.2 var(--font-display); letter-spacing:-.03em;
+  grid-column:1/-1; justify-self:start; min-height:44px; padding:.35rem 0; color:var(--text); font:400 clamp(1.5rem,2vw,2rem)/1.2 var(--font-display); letter-spacing:-.03em;
   background:linear-gradient(var(--hilo),var(--hilo)) 0 100%/100% 2px no-repeat; transition:background-size .5s var(--ease);
 }
-.city-letter :focus-visible { outline:2px solid var(--hilo); outline-offset:4px }
+.city-letter button:focus-visible { outline:2px solid var(--hilo); outline-offset:4px }
 
 @media (max-width:768px) {
   .city-contact { grid-template-columns:minmax(0,1fr); min-height:0; gap:2.5rem; padding-block:5rem 3rem; scroll-margin-top:1rem }
@@ -261,4 +278,4 @@ html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select
   .city-letter { justify-self:center }
   .city-letter h2 { margin-bottom:.4rem }
 }
-@media (max-width:650px) { .city-letter { grid-template-columns:minmax(0,1fr); gap:1.5rem } }
+@media (max-width:650px) { .city-letter { grid-template-columns:minmax(0,1fr); gap:1.6rem } }

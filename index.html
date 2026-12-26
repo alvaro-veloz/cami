@@ -49,6 +49,7 @@
        LIBRERÍAS CDN
   ═══════════════════════════════════════════ -->
   <!-- El hilo va primero: la carga y la portada no esperan a las librerías externas -->
+  <script src="js/sonido.js" defer></script>
   <script src="js/hand-geometry.js" defer></script>
   <script src="js/hilo.js" defer></script>
 
@@ -106,7 +107,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
         if (!(window.AudioContext || window.webkitAudioContext)) return;
         if (chosen && !new URLSearchParams(location.search).has('entrada')) return;
         const doors = intro.querySelector('.entrada');
-        intro.classList.add('pregunta'); intro.setAttribute('aria-label', 'Bienvenida'); doors.hidden = false; doors.focus({ preventScroll:true });
+        intro.classList.add('pregunta'); intro.setAttribute('aria-label', 'Bienvenida'); doors.hidden = false; window.sonido?.preparar(); doors.focus({ preventScroll:true });
         // La hebra vibra bajo la frase, y con más fuerza al acercarse.
         const door = doors.querySelector('.entrada-sonido'), string = door.querySelector('path');
         let force = 1;
@@ -132,6 +133,8 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
           intro.addEventListener('cancel', event => { if (intro.classList.contains('pregunta')) { event.preventDefault(); enter('no'); } });
         });
       }
+      // Las fotos esperan a que la taza termine y luego se adelantan, para que ya estén al bajar.
+      intro.addEventListener('close', () => setTimeout(() => { for (const photo of document.querySelectorAll('img[loading=lazy]')) photo.loading = 'eager'; }, still ? 0 : 2200), { once:true });
       window.addEventListener('pagehide', () => intro.close(), { once:true });
     })();
   </script>
@@ -140,7 +143,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
        NAVEGACIÓN
   ═══════════════════════════════════════════ -->
   <header class="site-header" id="siteHeader">
-    <button class="sonido" id="sonido" type="button" aria-pressed="false" aria-label="Sonido">
+    <button class="sonido" id="sonidoBoton" type="button" aria-pressed="false" aria-label="Sonido">
       <b aria-hidden="true">Sonido</b>
       <svg viewBox="0 0 100 48" preserveAspectRatio="none" fill="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 26H100"/></svg>
     </button>
@@ -177,7 +180,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
       <div class="sobre-mi-grid">
 
         <div class="retrato">
-          <img src="img/retrato.webp" alt="Camila Bento, con uniforme de psicóloga, acompaña a una persona" decoding="async" width="1200" height="1500">
+          <img loading="lazy" src="img/retrato.webp" alt="Camila Bento, con uniforme de psicóloga, acompaña a una persona" decoding="async" width="1200" height="1500">
         </div>
 
         <!-- Columna texto -->
@@ -207,14 +210,14 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
     <h2 id="encuentros-titulo">A tu <em>lado</em></h2>
     <ul class="colgados" role="list">
       <li class="colgado-tema">Ansiedad</li>
-      <li class="colgado-foto colgado-foto--manos"><div><img src="img/foto-6.webp" alt="Unas manos sujetan una muñeca con un hilo rojo" decoding="async" width="406" height="471"></div></li>
+      <li class="colgado-foto colgado-foto--manos"><div><img loading="lazy" src="img/foto-6.webp" alt="Unas manos sujetan una muñeca con un hilo rojo" decoding="async" width="406" height="471"></div></li>
       <li class="colgado-tema">Terapia de pareja</li>
-      <li class="colgado-foto colgado-foto--sonrisa"><div><img src="img/foto-5.webp" alt="Un hombre sonríe y levanta el pulgar desde su silla de ruedas" decoding="async" width="405" height="705"></div></li>
+      <li class="colgado-foto colgado-foto--sonrisa"><div><img loading="lazy" src="img/foto-5.webp" alt="Un hombre sonríe y levanta el pulgar desde su silla de ruedas" decoding="async" width="405" height="705"></div></li>
       <li class="colgado-tema">Autoestima</li>
       <li class="colgado-tema">Duelo</li>
-      <li class="colgado-foto colgado-foto--camino"><div><img src="img/foto-7.webp" alt="Una niña camina de la mano de otra persona" decoding="async" width="405" height="413"></div></li>
+      <li class="colgado-foto colgado-foto--camino"><div><img loading="lazy" src="img/foto-7.webp" alt="Una niña camina de la mano de otra persona" decoding="async" width="405" height="413"></div></li>
       <li class="colgado-tema">Comunicación</li>
-      <li class="colgado-foto colgado-foto--notas"><div><img src="img/foto-8.webp" alt="Mensajes manuscritos en papeles recortados en forma de nube" decoding="async" width="408" height="699"></div></li>
+      <li class="colgado-foto colgado-foto--notas"><div><img loading="lazy" src="img/foto-8.webp" alt="Mensajes manuscritos en papeles recortados en forma de nube" decoding="async" width="408" height="699"></div></li>
       <li class="colgado-tema">Bienestar</li>
     </ul>
     <canvas aria-hidden="true"></canvas>
@@ -491,22 +494,22 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
     </div>
 
     <blockquote class="portrait-poem" cite="https://pages.jh.edu/rrynasi1/spacetime/eprints/James1890ThePrinciplesOfPsychology_Vol.1.pdf"><div class="portrait-line"><p>Mi experiencia</p><figure style="--slot:0" class="photo-marquee-card">
-          <img src="img/foto-9.webp" alt="Camila Bento en consulta" decoding="async" width="240" height="320">
+          <img loading="lazy" src="img/foto-9.webp" alt="Camila Bento en consulta" decoding="async" width="240" height="320">
         </figure><figure style="--slot:1" class="photo-marquee-card photo-marquee-card--offset">
-          <img src="img/foto-10.webp" alt="Camila Bento en su espacio de trabajo" decoding="async" width="240" height="320">
-        </figure><figure class="photo-marquee-card"><img src="img/foto-17.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img src="img/foto-21.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img src="img/foto-24.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img src="img/foto-27.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><div class="portrait-line"><p>es aquello a lo que</p><figure style="--slot:2" class="photo-marquee-card">
-          <img src="img/foto-11.webp" alt="Camila Bento retrato" decoding="async" width="240" height="320">
+          <img loading="lazy" src="img/foto-10.webp" alt="Camila Bento en su espacio de trabajo" decoding="async" width="240" height="320">
+        </figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-17.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-21.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-24.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-27.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><div class="portrait-line"><p>es aquello a lo que</p><figure style="--slot:2" class="photo-marquee-card">
+          <img loading="lazy" src="img/foto-11.webp" alt="Camila Bento retrato" decoding="async" width="240" height="320">
         </figure><figure style="--slot:3" class="photo-marquee-card photo-marquee-card--offset">
-          <img src="img/foto-12.webp" alt="Camila Bento sonriendo" decoding="async" width="240" height="320">
+          <img loading="lazy" src="img/foto-12.webp" alt="Camila Bento sonriendo" decoding="async" width="240" height="320">
         </figure><figure style="--slot:4" class="photo-marquee-card">
-          <img src="img/foto-13.webp" alt="Camila Bento" decoding="async" width="240" height="320">
-        </figure><figure class="photo-marquee-card"><img src="img/foto-18.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img src="img/foto-22.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img src="img/foto-25.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><div class="portrait-line"><p>decido prestar atención.</p><figure style="--slot:5" class="photo-marquee-card photo-marquee-card--offset">
-          <img src="img/foto-14.webp" alt="Camila Bento" decoding="async" width="240" height="320">
+          <img loading="lazy" src="img/foto-13.webp" alt="Camila Bento" decoding="async" width="240" height="320">
+        </figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-18.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-22.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-25.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><div class="portrait-line"><p>decido prestar atención.</p><figure style="--slot:5" class="photo-marquee-card photo-marquee-card--offset">
+          <img loading="lazy" src="img/foto-14.webp" alt="Camila Bento" decoding="async" width="240" height="320">
         </figure><figure style="--slot:6" class="photo-marquee-card">
-          <img src="img/foto-15.webp" alt="Camila Bento" decoding="async" width="240" height="320">
+          <img loading="lazy" src="img/foto-15.webp" alt="Camila Bento" decoding="async" width="240" height="320">
         </figure><figure style="--slot:7" class="photo-marquee-card photo-marquee-card--offset">
-          <img src="img/foto-16.webp" alt="Camila Bento" decoding="async" width="240" height="320">
-        </figure><figure class="photo-marquee-card"><img src="img/foto-20.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img src="img/foto-23.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img src="img/foto-26.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><cite>William James</cite></blockquote>
+          <img loading="lazy" src="img/foto-16.webp" alt="Camila Bento" decoding="async" width="240" height="320">
+        </figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-20.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-23.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure><figure class="photo-marquee-card"><img loading="lazy" src="img/foto-26.jpg" alt="Camila Bento" decoding="async" width="240" height="320"></figure></div><cite>William James</cite></blockquote>
   </section>
   </div><!-- /silk-chapter -->
 
@@ -520,7 +523,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   ═══════════════════════════════════════════ -->
   <button class="agenda-launch" id="open-agenda" type="button" aria-haspopup="dialog" aria-controls="agenda">
     <span>Agendamiento</span>
-    <model-viewer class="appointment-book" loading="eager" src="open-book.glb" alt="" aria-hidden="true" camera-orbit="-9deg 21deg auto" field-of-view="30deg" exposure="1.05" interaction-prompt="none"></model-viewer>
+    <img class="appointment-book" src="img/libro.webp" width="576" height="384" alt="" decoding="async" />
   </button>
   <dialog class="appointment-pages" id="agenda" aria-labelledby="agenda-title">
     <div class="agenda-layout">
@@ -633,7 +636,6 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   </dialog>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" defer></script>
-  <script src="js/sonido.js" defer></script>
   <script src="js/letras.js" defer></script>
   <script src="js/clima.js" defer></script>
   <script src="js/costura.js" defer></script>

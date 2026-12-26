@@ -2165,7 +2165,7 @@ html { background: var(--bg); }
   text-shadow:0 1px 1px #21172e; position:relative; z-index:1;
 }
 .agenda-launch:is(:hover,:focus-visible) span { color:#fff }
-.appointment-book { display:block; width:clamp(5rem,10vw,9rem); height:clamp(3.25rem,7vw,6rem); pointer-events:none }
+.appointment-book { display:block; width:clamp(5rem,10vw,9rem); height:clamp(3.25rem,7vw,6rem); object-fit:contain; pointer-events:none }
 .appointment-book[hidden] { display:none }
 
 html:has(.appointment-pages[open]) { overflow:hidden }

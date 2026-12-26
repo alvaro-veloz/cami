@@ -205,15 +205,20 @@
     }
   }
 
-  function loop(element, draw) {
+  // Mientras la taza espera, solo trabaja la portada: lo que nadie ve no le quita cuadros al vapor.
+  const cafe = document.querySelector('.coffee-intro');
+  const waiting = () => Boolean(cafe?.open) && !cafe.classList.contains('is-leaving');
+
+  function loop(element, draw, first = false) {
     let visible = false, frame = 0, previous = 0;
     function tick(now) {
       frame = 0;
       const dt = previous ? Math.min(now - previous, 60) / 1000 : 0;
       previous = now;
-      draw(dt);
+      if (first || !waiting()) draw(dt); else previous = 0;
       if (!reduced.matches) schedule();
     }
+    if (reduced.matches && !first) cafe?.addEventListener('close', schedule);
     function schedule() { if (visible && !document.hidden && !frame) frame = requestAnimationFrame(tick); }
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = 0; schedule(); }).observe(element);
     document.addEventListener('visibilitychange', () => { previous = 0; schedule(); });
@@ -314,7 +319,7 @@
     const TAIL = 90, MIDDLE = 1000, path = new Float32Array((TAIL * 2 + MIDDLE) * 3);
     const COUNT = TAIL * 2 + MIDDLE, cup = loader?.querySelector('.cup-body');
     let clock = 0, entrance = 0;
-    let steam = 0, brewStart = 0, rimX = 0, rimY = 0, rise = 0; // steam: cuánto subió el vapor; cero si la carga no se vio aquí.
+    let steam = 0, rimX = 0, rimY = 0, rise = 0; // steam: cuánto subió el vapor; cero si la carga no se vio aquí.
 
     /* Agarrar el hilo */
     const string = createString(COUNT, [TAIL, TAIL + MIDDLE]), sequence = intro.parentElement, page = document.documentElement;
@@ -378,7 +383,7 @@
         path[k + 1] = mix(rimY - t * rise, path[k + 1], s);
         path[k + 2] *= s;
       }
-      soften(path, 0, COUNT, Math.round(46 * Math.sin(Math.PI * travel) ** .7));
+      if (travel) soften(path, 0, COUNT, Math.round(46 * Math.sin(Math.PI * travel) ** .7));
     }
 
     /* La portada es una tela: las manos tiran, se abre primero a su altura y el corte corre hacia arriba y abajo.
@@ -485,7 +490,8 @@
       }
     }
 
-    const ready = () => loader?.dispatchEvent(new Event('hilo-listo'));
+    let told = false;
+    const ready = () => { if (!told) { told = true; loader?.dispatchEvent(new Event('hilo-listo')); } };
     if (!stage) ready();
     // Al recargar más abajo la portada no se ve: no hay vapor que esperar.
     if (loader?.open) new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) ready(); }).observe(frameBox);
@@ -506,11 +512,10 @@
       if (brewing) {
         const box = cup.getBoundingClientRect(), base = canvas.getBoundingClientRect();
         rimX = box.left + box.width / 2 - base.left; rimY = box.top + 3 - base.top;
-        rise = Math.min(h * .36, rimY * .78); // Reloj real: si el equipo va lento, la espera no se alarga.
-        brewStart ||= performance.now();
-        steam = Math.min(1, (performance.now() - brewStart) / 1250 + .001);
+        rise = Math.min(h * .36, rimY * .78);
+        steam = Math.min(1, steam + Math.min(dt, .034) / 1.25 + .0001); // Si un cuadro se atrasa, el vapor sigue desde donde iba.
         if (steam > .92) ready();
-      } else if (loading) { steam = brewStart = 0; ready(); }
+      } else if (loading) { steam = 0; ready(); }
       const wide = w > h * .9;
       const size = wide ? Math.min(w * .165, h * .3) : Math.min(w * .36, h * .19);
       const handL = wide ? [w * .335, h * .7] : [w * .45, h * .45];
@@ -555,7 +560,7 @@
         else path.set([mix(-30, handL[0], t), handL[1] + size * 1.15 * (1 - t) ** .6 * (1 - t * .3) + sway, 0], i * 3);
         path.set([handR[0] + size * .22 * t ** 1.6 - sway, mix(handR[1], h + 40, t), 0], (TAIL + MIDDLE + i) * 3);
       }
-      knot(path, TAIL, MIDDLE, handL, handR, {
+      if (!brewing) knot(path, TAIL, MIDDLE, handL, handR, {
         turns: 4.6 * (1 - taut) ** 1.35,
         radius: (wide ? Math.min(w * .062, h * .115) : Math.min(w * .15, h * .075)) * (1 - .5 * tight),
         centerX: (handL[0] + handR[0]) / 2 + pointer.easeX * 10,
@@ -573,7 +578,7 @@
       string.apply(path);
       stage.drawThread(path, radius * (1 - .22 * clamp(tight)), [.86, .16, .2], smooth(.6, .9, shown),
         steam ? mix(smooth(0, 1, steam), 1, smooth(0, .5, entrance)) : loading ? 0 : smooth(.3, 1, entrance));
-    });
+    }, true);
 
     // «Sobre mí» queda fijo debajo del hero: su enlace va a donde termina la apertura y el texto ya se lee.
     hilo.irASobreMi = behavior => {

@@ -10,7 +10,7 @@
   const rows = [...gallery.querySelectorAll('.portrait-line')], map = contact.querySelector('.city-map svg');
   const top = element => element.getBoundingClientRect().top, bottom = element => element.getBoundingClientRect().bottom;
   const STEPS = 22, buffers = new Map(), shown = {};
-  let previous = 0, painted = 0, dirty = true;
+  let previous = 0, painted = 0, dirty = true, run = 0;
 
   // Curva que pasa por todos los puntos, sin quiebres.
   function curve(name, points) {
@@ -44,6 +44,7 @@
     const goal = length ? reached / length : 0, was = shown[name] ?? 0;
     // Si el tramo quedó arriba, ya está completo cuando se vuelve a él.
     shown[name] = high < 0 ? goal : was + (goal - was) * (1 - Math.exp(-3.6 * dt));
+    if (high > 0 && low < stage.height) run += Math.abs(shown[name] - was) * length;
     if (high < -20 || low > stage.height + 20 || shown[name] < .002) return;
     stage.drawThread(path, radius, tinte, 0, shown[name]);
     dirty = true;
@@ -131,7 +132,9 @@
         dirty = true;
       }
     }
-    bridges(dt);
+    run = 0; bridges(dt);
+    // La hebra que corre entre secciones apenas se oye.
+    if (dt) window.sonido?.deslizar(Math.min(.5, run / dt / 3600));
   };
   // El proceso pide el dibujo en su mismo cuadro para que letras y hebra no se separen.
   hilo.loop(canvas, () => { if (performance.now() - painted > 5) union.pintar(); });

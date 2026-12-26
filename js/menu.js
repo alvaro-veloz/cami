@@ -66,6 +66,7 @@
     if (!spot || calm.matches) spot = aim.map(value => ({ at: value, speed: 0 }));
     spot.forEach((one, i) => { one.speed += ((aim[i] - one.at) * 90 - one.speed * 12) * dt; one.at += one.speed * dt; });
     for (let i = 0; i < 3; i++) thread[i] += (goal[i] - thread[i]) * (calm.matches ? 1 : 1 - Math.exp(-7 * dt));
+    window.sonido?.tensar(Math.min(.5, Math.hypot(...spot.map(one => one.speed)) / 3200 + (drawn < 1 ? .25 * Math.sin(Math.PI * drawn) : 0)));
     const [left, right, y] = spot.map(one => one.at), COUNT = 700, path = draw.path ??= new Float32Array(COUNT * 3);
     const startX = w * (wide ? .95 : .9), endX = Math.min(right + tall * .25, w * .97), size = wide ? Math.min(w * .07, h * .125) : w * .1;
     const pull = clamp(spot[2].speed / 2200, -.5, .5);

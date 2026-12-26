@@ -103,6 +103,7 @@
   const schedule = hilo.loop(section, dt => {
     if (!engine || !stage.begin()) return;
     if (dropped) for (rest = Math.min(rest + dt * 1000, 60); rest >= STEP; rest -= STEP) step();
+    if (dropped) window.sonido?.cargar(Math.min(.75, Math.max(...items.map(item => Math.hypot(item.vx, item.vy))) / 900));
     const color = hilo.tinte;
     const thickness = Math.min(2.1, Math.max(1.4, width * .0014));
     drawLine(thickness, color);

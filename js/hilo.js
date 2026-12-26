@@ -41,6 +41,14 @@
         gl_FragColor=vec4(.96,.92,.86,vLight*(1.-smoothstep(.25,.5,d))); }`,
   };
 
+  // Sombra y brillo de la tela: una franja que se desvanece al alejarse del borde.
+  const SHADE = {
+    vertex: `attribute vec3 edge; uniform vec2 view; varying float vFade;
+      void main(){ vFade=edge.z; gl_Position=vec4(edge.x/view.x*2.-1.,1.-edge.y/view.y*2.,.5,1.); }`,
+    fragment: `precision mediump float; varying float vFade; uniform vec4 color;
+      void main(){ gl_FragColor=vec4(color.rgb,color.a*vFade*vFade); }`,
+  };
+
   // Color vivo de los hilos: js/clima.js lo cambia con cada capítulo.
   const tinte = [.898, .282, .302];
 
@@ -139,6 +147,21 @@
       gl.uniform1f(thread.uniforms.radius, (thin + thick) / 2);
       gl.uniform3fv(thread.uniforms.color, color);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, count * 2);
+    };
+    let shade;
+    // reach: ancho de la franja hacia un lado; force(i) da su intensidad en cada punto.
+    stage.drawShade = (path, reach, color, force) => {
+      shade ??= build(SHADE);
+      if (!shade) return;
+      const count = path.length / 3, band = new Float32Array(count * 6);
+      for (let i = 0; i < count; i++) band.set([path[i * 3], path[i * 3 + 1], force(i), path[i * 3] + reach * force(i), path[i * 3 + 1], 0], i * 6);
+      gl.useProgram(shade.program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, threadBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, band, gl.DYNAMIC_DRAW);
+      attribute(shade.program, 'edge', 3, gl.FLOAT, false, 12, 0);
+      gl.uniform2f(shade.uniforms.view, stage.width, stage.height);
+      gl.uniform4fv(shade.uniforms.color, color);
+      gl.depthMask(false); gl.drawArrays(gl.TRIANGLE_STRIP, 0, count * 2); gl.depthMask(true);
     };
     return stage;
   }
@@ -279,12 +302,8 @@
     const intro = document.getElementById('inicio');
     const frameBox = intro.querySelector('.hero-stage');
     const canvas = intro.querySelector('.hero-hilo');
-    const left = document.getElementById('hero-tear-left'), right = document.getElementById('hero-tear-right');
-    const seam = document.getElementById('hero-tear-seam');
+    const fabric = intro.querySelector('.hero'), [first, second] = intro.querySelectorAll('.hero-title-words > span');
     const loader = document.querySelector('.coffee-intro');
-    const edge = [[.512, 0], [.519, .09], [.502, .19], [.515, .24], [.492, .37], [.505, .42],
-      [.487, .52], [.507, .61], [.495, .69], [.522, .81], [.51, .9], [.53, 1]];
-    seam.setAttribute('points', edge.map(point => point.join(',')).join(' '));
 
     const stage = createStage(canvas);
     if (stage && window.handGeometry) stage.loadHands(window.handGeometry);
@@ -294,13 +313,13 @@
     const pointer = trackPointer(document.documentElement);
     const TAIL = 90, MIDDLE = 1000, path = new Float32Array((TAIL * 2 + MIDDLE) * 3);
     const COUNT = TAIL * 2 + MIDDLE, cup = loader?.querySelector('.cup-body');
-    let clock = 0, entrance = 0, lastProgress;
+    let clock = 0, entrance = 0;
     let steam = 0, brewStart = 0, rimX = 0, rimY = 0, rise = 0; // steam: cuánto subió el vapor; cero si la carga no se vio aquí.
 
     /* Agarrar el hilo */
     const string = createString(COUNT, [TAIL, TAIL + MIDDLE]), sequence = intro.parentElement, page = document.documentElement;
     const give = { lx: springy(130, 9), ly: springy(130, 9), rx: springy(130, 9), ry: springy(130, 9), tight: springy(170, 9) };
-    let held = null, playable = false, reach = 1;
+    let held = null, playable = false, reach = 1, strained = 0, creak = 0;
 
     function nearest(x, y, limit) {
       const box = canvas.getBoundingClientRect(); x -= box.left; y -= box.top;
@@ -362,21 +381,108 @@
       soften(path, 0, COUNT, Math.round(46 * Math.sin(Math.PI * travel) ** .7));
     }
 
-    function tear(progress) {
-      // Primero se tensa el hilo; la grieta baja y recién entonces se abre.
-      const drawn = smooth(.08, .34, progress), open = clamp((progress - .3) / .7) ** 1.7;
-      if (progress !== lastProgress) {
-        lastProgress = progress;
-        const gap = y => .002 * clamp((drawn - y) / .08);
-        const outline = side => edge.map(([x, y]) =>
-          (side < 0 ? (x - gap(y)) * (1 - open) : 1 - (1 - x - gap(y)) * (1 - open)).toFixed(5) + ',' + y).join(' ');
-        left.setAttribute('points', `0,0 ${outline(-1)} 0,1`);
-        right.setAttribute('points', `1,0 ${outline(1)} 1,1`);
-        seam.style.clipPath = `inset(0 0 ${(1 - drawn) * 100}% 0)`;
-        intro.style.setProperty('--hero-seam-opacity', 1 - smooth(.3, .42, progress));
-        intro.style.setProperty('--hero-split', (open * 60).toFixed(3) + 'vw');
+    /* La portada es una tela: las manos tiran, se abre primero a su altura y el corte corre hacia arriba y abajo.
+       Cada fila tiene su propio resorte, así que el borde se curva, llega tarde y se mece. */
+    const ROWS = 30, open = new Float32Array(ROWS), rush = new Float32Array(ROWS);
+    const edges = [new Float32Array(ROWS * 3), new Float32Array(ROWS * 3)];
+    // Puntadas que unen las dos mitades: se estiran y se cortan una por una.
+    const stitches = [.05, .115, .19, .25, .325, .395, .455, .53, .585, .65, .71, .785, .85, .92, .97].map((y, i) => ({
+      y, slant: Math.sin(i * 5.3) * .022, limit: .05 + .075 * (.5 + .5 * Math.sin(i * 3.7 + 1)), broken: false, spring: springy(190, 9),
+    }));
+    const fiber = new Float32Array(14 * 3);
+    let shown = 0, middle = .66, clear = [0, 0], whole;
+    const rowAt = (list, y) => { const at = clamp(y) * (ROWS - 1), i = Math.min(ROWS - 2, Math.floor(at)); return mix(list[i], list[i + 1], at - i); };
+    const edgeAt = (side, y) => { const at = clamp(y) * (ROWS - 1), i = Math.min(ROWS - 2, Math.floor(at)); return mix(edges[side][i * 3], edges[side][i * 3 + 3], at - i); };
+    const seamAt = y => .507 + .013 * Math.sin(y * 5.3 + .7) + .005 * Math.sin(y * 16 + 2);
+
+    // Cuánto debe apartarse cada palabra para que el corte no la atraviese.
+    function measure() {
+      const width = frameBox.clientWidth;
+      clear = [first, second].map((word, side) => {
+        let x = 0; for (let at = word; at && at !== frameBox; at = at.offsetParent) x += at.offsetLeft;
+        return Math.max(0, side ? width * .53 - x : x + word.offsetWidth - width * .485) + (width * .02);
+      });
+    }
+    addEventListener('resize', measure); document.fonts?.ready.then(measure); measure();
+
+    const curve = (points, up) => {
+      let d = '';
+      for (let n = 1; n < ROWS; n++) {
+        const i = (up ? ROWS - n : n - 1) * 3, j = (up ? ROWS - 1 - n : n) * 3;
+        d += `Q${points[i].toFixed(1)} ${points[i + 1].toFixed(1)} ${((points[i] + points[j]) / 2).toFixed(1)} ${((points[i + 1] + points[j + 1]) / 2).toFixed(1)}`;
       }
-      return open;
+      const last = (up ? 0 : ROWS - 1) * 3;
+      return d + `L${points[last].toFixed(1)} ${points[last + 1].toFixed(1)}`;
+    };
+
+    function part(progress, dt) {
+      const w = frameBox.clientWidth, h = frameBox.clientHeight, still = !dt;
+      middle = w > h * .9 ? .66 : .6;
+      // El scroll llega a saltos; la tela no.
+      shown = still ? progress : shown + (progress - shown) * (1 - Math.exp(-9 * dt));
+      const pull = clamp((shown - .1) / .78), goal = i => {
+        const far = Math.abs(i / (ROWS - 1) - middle) / Math.max(middle, 1 - middle);
+        const t = clamp((pull - .36 * far ** 1.25) / .64); return t * t * (2.2 - 1.2 * t);
+      };
+      if (still) for (let i = 0; i < ROWS; i++) { open[i] = goal(i); rush[i] = 0; }
+      for (let left = dt; left > 1e-5; left -= .006) {
+        const step = Math.min(left, .006);
+        for (let i = 0; i < ROWS; i++) {
+          const bend = open[Math.max(0, i - 1)] + open[Math.min(ROWS - 1, i + 1)] - 2 * open[i];
+          rush[i] += ((goal(i) - open[i]) * 150 + bend * 1500 - rush[i] * 17) * step;
+        }
+        for (let i = 0; i < ROWS; i++) { open[i] += rush[i] * step; if (open[i] < 0) { open[i] = 0; rush[i] = Math.max(0, rush[i]); } }
+      }
+      let most = 0, least = 9;
+      for (let i = 0; i < ROWS; i++) {
+        const y = i / (ROWS - 1), v = open[i], seam = seamAt(y) * w, sway = w * .012 * Math.sin(Math.PI * clamp(v));
+        most = Math.max(most, v); least = Math.min(least, v);
+        edges[0].set([seam - v * (seam + w * .1) + Math.sin(y * 8 - clock * 2.3) * sway, y * (h + 4) - 2, -60], i * 3);
+        edges[1].set([seam + v * (w - seam + w * .1) + Math.sin(y * 7.4 - clock * 2 + 2) * sway, y * (h + 4) - 2, -60], i * 3);
+      }
+      const state = most < .002 ? 'cerrada' : least > .985 ? 'abierta' : '';
+      if (state !== whole || !state) {
+        whole = state;
+        fabric.style.clipPath = state === 'cerrada' ? 'none' : state ? 'inset(50%)'
+          : `path("M0 -2L${edges[0][0].toFixed(1)} -2${curve(edges[0])}L0 ${h + 2}ZM${w} -2L${edges[1][0].toFixed(1)} -2${curve(edges[1])}L${w} ${h + 2}Z")`;
+        // Las palabras se corren antes de que el corte llegue a ellas y después viajan con la tela.
+        const away = smooth(0, .09, rowAt(open, middle)), box = w * .6;
+        intro.style.setProperty('--hero-uno', `${(-away * clear[0] - rowAt(open, .2) * box).toFixed(1)}px`);
+        intro.style.setProperty('--hero-dos', `${(away * clear[1] + rowAt(open, .22) * box).toFixed(1)}px`);
+        intro.style.setProperty('--hero-tres', `${(-rowAt(open, .92) * box).toFixed(1)}px`);
+      }
+      return rowAt(open, middle);
+    }
+
+    function drawFabric(w, h, dt) {
+      if (whole) { if (whole === 'cerrada') for (const stitch of stitches) stitch.broken = false; return; }
+      const gap = i => clamp((edges[1][i * 3] - edges[0][i * 3]) / (w * .16));
+      stage.drawShade(edges[0], w * .085, [0, 0, 0, .5], gap); stage.drawShade(edges[1], -w * .085, [0, 0, 0, .5], gap);
+      stage.drawShade(edges[0], -w * .05, [1, .9, .86, .12], gap); stage.drawShade(edges[1], w * .05, [1, .9, .86, .12], gap);
+      // El dobladillo solo se ve donde la tela ya cedió.
+      let from = 0, to = ROWS - 1;
+      while (from < ROWS - 2 && open[from] < .003) from++;
+      while (to > from + 1 && open[to] < .003) to--;
+      const hem = w > h * .9 ? 3 : 2.3;
+      for (const side of edges) stage.drawThread(side, hem, [.23, .17, .24], from / (ROWS - 1), to / (ROWS - 1));
+      for (const stitch of stitches) {
+        const a = edgeAt(0, stitch.y), b = edgeAt(1, stitch.y + stitch.slant), wide = b - a;
+        if (wide > w * stitch.limit) stitch.broken = true; else if (wide < w * stitch.limit * .8) stitch.broken = false;
+        const loose = stitch.spring(stitch.broken ? 1 : 0, dt);
+        if (wide < 2.5 || a < -w * .08) continue;
+        const ya = stitch.y * h, yb = (stitch.y + stitch.slant) * h, stub = w * .012 + 10, thin = hem * .5;
+        if (!stitch.broken && loose < .05) {
+          for (let i = 0; i < 14; i++) { const t = i / 13; fiber.set([mix(a - 7, b + 7, t), mix(ya, yb, t) + Math.sin(t * 9 + clock * 5) * Math.sin(Math.PI * t) * 1.2, -40], i * 3); }
+          stage.drawThread(fiber, thin, [.86, .16, .2]);
+        } else for (const [x, y, way] of [[a, ya, 1], [b, yb, -1]]) {
+          const length = Math.max(4, mix(wide / 2, stub, loose));
+          for (let i = 0; i < 14; i++) {
+            const t = i / 13;
+            fiber.set([x + way * (length * t - 7 * (1 - t)), y + clamp(loose, 0, 1.4) * (stub * .8 * t * t + Math.sin(t * 5 + clock * 3 + y) * 2.5 * t), -40], i * 3);
+          }
+          stage.drawThread(fiber, thin, [.86, .16, .2]);
+        }
+      }
     }
 
     const ready = () => loader?.dispatchEvent(new Event('hilo-listo'));
@@ -388,9 +494,9 @@
       const still = reduced.matches;
       const travel = intro.offsetHeight - frameBox.offsetHeight;
       const progress = still ? 0 : clamp(-intro.getBoundingClientRect().top / Math.max(1, travel));
-      const open = tear(progress);
-      if (!stage || !stage.begin()) return;
-      clock += dt; pointer.step(dt);
+      clock += dt;
+      const parted = part(progress, dt);
+      if (!stage || !stage.begin()) return; pointer.step(dt);
       const loading = Boolean(loader?.open) && !loader.classList.contains('is-leaving');
       const brewing = loading && !still && progress === 0 && !canvas.hidden;
       if (loading) loader.classList.toggle('con-hilo', brewing);
@@ -410,8 +516,8 @@
       const handL = wide ? [w * .335, h * .7] : [w * .45, h * .45];
       const handR = wide ? [w * .665, h * .62] : [w * .57, h * .76];
       const breath = still ? 0 : Math.sin(clock * .7) * size * .025;
-      const away = open * (Math.max(handL[0], w - handR[0]) + size * 1.1);
-      const taut = smooth(0, .3, progress);
+      const away = parted * (Math.max(handL[0], w - handR[0]) + size * 1.1);
+      const taut = smooth(0, .3, shown);
       handL[0] -= away + taut * size * .12; handR[0] += away + taut * size * .12;
       handL[1] += breath; handR[1] -= breath;
 
@@ -427,6 +533,13 @@
       handR[0] += give.rx(yields(pullX) * (.3 + side), dt); handR[1] += give.ry(yields(pullY) * (.3 + side), dt);
       const tight = give.tight(strain, dt);
 
+      // Lo que se mueve, cruje: la hebra en la mano o la tela al abrirse.
+      const effort = held ? Math.abs(strain - strained) / Math.max(dt, .004) * .9 : parted > .004 && parted < .97 ? Math.abs(rowAt(rush, middle)) * .75
+        : steam && entrance > 0 && entrance < .72 ? .4 * Math.sin(Math.PI * entrance / .72) : 0;
+      strained = strain; creak += (effort - creak) * (1 - Math.exp(-14 * dt));
+      if (creak > .03) window.sonido?.cargar(creak);
+
+      drawFabric(w, h, dt);
       const gather = smooth(0, .62, entrance);
       const hand = { size, gather, clock: still ? 0 : clock, yaw: pointer.easeX * .16 };
       if (gather > 0) {
@@ -458,7 +571,7 @@
         string.step(dt, { node: held.node, x: x * soft, y: y * soft });
       } else string.step(dt);
       string.apply(path);
-      stage.drawThread(path, radius * (1 - .22 * clamp(tight)), [.86, .16, .2], smooth(.66, 1, progress),
+      stage.drawThread(path, radius * (1 - .22 * clamp(tight)), [.86, .16, .2], smooth(.6, .9, shown),
         steam ? mix(smooth(0, 1, steam), 1, smooth(0, .5, entrance)) : loading ? 0 : smooth(.3, 1, entrance));
     });
 
@@ -475,7 +588,7 @@
       document.getElementById('sobre-mi').focus({ preventScroll: true });
     });
 
-    function syncMotion() { intro.classList.toggle('is-tearing', !reduced.matches); lastProgress = undefined; schedule(); }
+    function syncMotion() { intro.classList.toggle('is-tearing', !reduced.matches); schedule(); }
     reduced.addEventListener('change', syncMotion);
     syncMotion();
     loader?.addEventListener('close', schedule, { once: true });
@@ -559,6 +672,7 @@
       if (!reduced.matches) clock += dt;
       pointer.step(dt);
       change = reduced.matches ? 1 : Math.min(1, change + dt / 1.25);
+      if (change < 1) window.sonido?.tensar(.5 * Math.sin(Math.PI * change));
       const shape = shapes[shown];
       const yaw = Math.sin(clock * .38) * .38 + pointer.easeX * .4, tilt = .16 + pointer.easeY * .25;
       const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
@@ -636,7 +750,9 @@
     const schedule = loop(section, dt => {
       if (!section.classList.contains('hilo-story')) return;
       const progress = clamp(-section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - innerHeight));
-      eased = eased === undefined ? progress : eased + (progress - eased) * (1 - Math.exp(-8 * dt));
+      const before = eased ?? progress;
+      eased = before + (progress - before) * (1 - Math.exp(-8 * dt));
+      if (dt) window.sonido?.cargar(Math.min(.6, Math.abs(eased - before) / dt * 1.7 + Math.abs(pluck) / 40 * Math.exp(-pluckTime * 6)));
       clock += dt; pluckTime += dt; pointer.step(dt);
       if (!total) measure();
 
@@ -720,8 +836,10 @@
       const box = section.getBoundingClientRect(), frame = map.getBoundingClientRect(), text = title.getBoundingClientRect();
       const wide = text.left > frame.right - 40;
       // Se completa cuando el mapa ya está centrado, sin depender del alto de la sección.
+      const before = eased;
       const target = reduced.matches ? 1 : clamp((innerHeight * .8 - frame.top) / (innerHeight * .8 - Math.max(innerHeight * .16, (innerHeight - frame.height) * .5)));
       eased = eased === undefined || reduced.matches ? target : eased + (target - eased) * (1 - Math.exp(-5 * dt));
+      if (dt && before !== undefined) window.sonido?.trazar(Math.min(.75, Math.abs(eased - before) / dt * 1.1));
       if (!reduced.matches) clock += dt;
 
       const zoom = frame.width / 1000, left = frame.left - box.left, top = frame.top - box.top;

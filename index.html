@@ -14,21 +14,21 @@
   <meta name="description" content="Acompañamiento psicológico cálido, profesional y profundamente humano. Un espacio seguro para sentir, entender y transformar. Ciudad del Este, Paraguay." />
   <meta name="keywords" content="psicóloga, terapia, bienestar emocional, consulta psicológica, terapia individual, terapia de pareja, Ciudad del Este, Paraguay" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://camila.andinawebstudio.com/" />
+  <link rel="canonical" href="https://camila-bento.andinawebstudio.com/" />
 
   <!-- Open Graph -->
   <meta property="og:title" content="Camila Bento | Psicóloga — Ciudad del Este, Paraguay" />
   <meta property="og:description" content="Acompañamiento psicológico cálido, profesional y profundamente humano." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://camila.andinawebstudio.com/" />
-  <meta property="og:image" content="https://camila.andinawebstudio.com/og-image.jpg" />
+  <meta property="og:url" content="https://camila-bento.andinawebstudio.com/" />
+  <meta property="og:image" content="https://camila-bento.andinawebstudio.com/og-image.jpg" />
   <meta property="og:locale" content="es_PY" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Camila Bento | Psicóloga — Ciudad del Este, Paraguay" />
   <meta name="twitter:description" content="Acompañamiento psicológico cálido, profesional y profundamente humano." />
-  <meta name="twitter:image" content="https://camila.andinawebstudio.com/og-image.jpg" />
+  <meta name="twitter:image" content="https://camila-bento.andinawebstudio.com/og-image.jpg" />
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="img/favicon/favicon-96x96.png" sizes="96x96" />
@@ -73,6 +73,12 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
       <div class="cup-handle"></div>
       <div class="cup-body"></div>
     </div>
+    <div class="entrada" role="group" aria-label="Elige cómo entrar" tabindex="-1" hidden>
+      <button class="entrada-sonido" type="button" value="si">Entrar con sonido
+        <svg viewBox="0 0 100 24" preserveAspectRatio="none" fill="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 12H100"/></svg>
+      </button>
+      <button class="entrada-silencio" type="button" value="no">Entrar en silencio</button>
+    </div>
   </dialog>
   <script>
     (() => {
@@ -86,10 +92,46 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
       const thread = new Promise(resolve => intro.addEventListener('hilo-listo', resolve, { once:true }));
       const type = document.fonts.load('400 1em Fraunces', 'Cami').catch(() => {});
       Promise.all([delay(still ? 300 : 1200), Promise.race([Promise.all([thread, type]), delay(3500)])]).then(() => {
+        if (intro.open) return ask();
+      }).then(() => {
         if (!intro.open) return;
         intro.classList.add('is-leaving');
         setTimeout(() => intro.close(), still ? 0 : 400);
       });
+      // La primera visita elige cómo entrar: ese clic es el permiso que piden los navegadores para sonar.
+      // Después se entra directo; con ?entrada en la dirección vuelve a preguntar.
+      function ask() {
+        let chosen = null;
+        try { chosen = localStorage.getItem('sonido'); } catch { /* sin almacenamiento, siempre pregunta */ }
+        if (!(window.AudioContext || window.webkitAudioContext)) return;
+        if (chosen && !new URLSearchParams(location.search).has('entrada')) return;
+        const doors = intro.querySelector('.entrada');
+        intro.classList.add('pregunta'); intro.setAttribute('aria-label', 'Bienvenida'); doors.hidden = false; doors.focus({ preventScroll:true });
+        // La hebra vibra bajo la frase, y con más fuerza al acercarse.
+        const door = doors.querySelector('.entrada-sonido'), string = door.querySelector('path');
+        let force = 1;
+        if (!still) requestAnimationFrame(function sway(now) {
+          if (!intro.open) return;
+          force += ((door.matches(':hover,:focus-visible') ? 2.6 : 1) - force) * .08;
+          let d = '';
+          for (let i = 0; i <= 60; i++) {
+            const t = i / 60, wave = Math.sin(t * 15.7) * Math.cos(now * .006) + .5 * Math.sin(t * 28.3 + 1) * Math.cos(now * .0097);
+            d += `${i ? 'L' : 'M'}${(t * 100).toFixed(1)} ${(12 + Math.sin(Math.PI * t) * wave * 3 * force).toFixed(2)}`;
+          }
+          string.setAttribute('d', d); requestAnimationFrame(sway);
+        });
+        return new Promise(resolve => {
+          const enter = answer => {
+            intro.classList.remove('pregunta');
+            try { localStorage.setItem('sonido', answer); } catch { /* vale para esta visita */ }
+            // Si js/sonido.js todavía no llegó, lee la respuesta al cargar.
+            intro.dataset.sonido = answer; window.sonido?.entrar(answer === 'si');
+            resolve();
+          };
+          doors.addEventListener('click', event => { const pick = event.target.closest('button'); if (pick && intro.classList.contains('pregunta')) enter(pick.value); });
+          intro.addEventListener('cancel', event => { if (intro.classList.contains('pregunta')) { event.preventDefault(); enter('no'); } });
+        });
+      }
       window.addEventListener('pagehide', () => intro.close(), { once:true });
     })();
   </script>
@@ -98,6 +140,10 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
        NAVEGACIÓN
   ═══════════════════════════════════════════ -->
   <header class="site-header" id="siteHeader">
+    <button class="sonido" id="sonido" type="button" aria-pressed="false" aria-label="Sonido">
+      <b aria-hidden="true">Sonido</b>
+      <svg viewBox="0 0 100 48" preserveAspectRatio="none" fill="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 26H100"/></svg>
+    </button>
     <button class="menu-abrir" id="menuAbrir" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">
       <b class="nav-current" aria-hidden="true"></b>
       <svg viewBox="0 0 44 24" fill="none" aria-hidden="true"><path d="M2 8c7-6 13-6 20 0s13 6 20 0"/><path d="M2 17c7-6 13-6 20 0s13 6 20 0"/></svg>
@@ -111,15 +157,6 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   <div class="opening-sequence">
   <section class="hero-transition" id="inicio" aria-labelledby="heroTitle">
     <div class="hero-stage">
-      <svg class="hero-tear" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <clipPath id="hero-tear-clip" clipPathUnits="objectBoundingBox">
-            <polygon id="hero-tear-left"></polygon>
-            <polygon id="hero-tear-right"></polygon>
-          </clipPath>
-        </defs>
-        <polyline id="hero-tear-seam" vector-effect="non-scaling-stroke"></polyline>
-      </svg>
       <div class="hero">
         <h1 class="hero-title" id="heroTitle">
           <span class="hero-title-words"><span>Cami</span> <span>Bento</span></span>
@@ -596,6 +633,7 @@ MIT License, Copyright (c) esraaabdel-kareem (Esraaelsayed) -->
   </dialog>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" defer></script>
+  <script src="js/sonido.js" defer></script>
   <script src="js/letras.js" defer></script>
   <script src="js/clima.js" defer></script>
   <script src="js/costura.js" defer></script>

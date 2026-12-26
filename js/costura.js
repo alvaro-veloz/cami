@@ -108,7 +108,11 @@
     clock += dt; pointer.step(dt);
     const goal = clamp((scrolled - opening * .96) / Math.max(1, sequence.offsetHeight - section.offsetHeight - opening * .96) / .93);
     if (!primed) { eased = goal; primed = true; }
+    const before = eased;
     eased += (goal - eased) * (1 - Math.exp(-8 * dt));
+    // Un salto desde el menú pasa de largo: no es coser.
+    const pace = dt ? Math.abs(eased - before) / dt * 2.6 : 0;
+    if (pace < 3 && eased > BEGIN && eased < FINISH) window.sonido?.coser(Math.min(.85, pace));
     const p = eased, base = canvas.getBoundingClientRect(), box = portrait.getBoundingClientRect();
     width = box.width; tall = box.height; left = box.left - base.left; top = box.top - base.top;
 

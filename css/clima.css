@@ -189,7 +189,15 @@ html:has(.visor[open]) { overflow:hidden }
 .suelta { display:inline-block; will-change:transform }
 
 /* ── Menú: el capítulo actual en la esquina; al abrir, una página de palabras ── */
-.site-header { position:fixed; z-index:100; top:max(1rem,env(safe-area-inset-top)); right:max(1.25rem,env(safe-area-inset-right)) }
+.site-header { position:fixed; z-index:100; top:max(1rem,env(safe-area-inset-top)); left:max(clamp(.6rem,3.2vw,3.9rem),env(safe-area-inset-left)); right:max(1.25rem,env(safe-area-inset-right)); display:flex; align-items:center; justify-content:space-between; pointer-events:none }
+.site-header > * { pointer-events:auto }
+/* El sonido no lleva icono: el hilo tacha la palabra en silencio y, al sonar, baja a vibrar con la música (js/sonido.js) */
+.sonido { position:relative; min-height:48px; padding:.2rem 1.1rem .3rem; border-radius:3rem; color:var(--text); background:var(--bg); font:600 clamp(1.2rem,1.5vw,1.5rem)/1 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.03em }
+.sonido b { display:block; font-weight:inherit; opacity:.62; transition:opacity .4s ease,translate .6s cubic-bezier(.2,1.8,.4,1) }
+.sonido[aria-pressed=true] b { opacity:1; translate:0 -3px }
+.sonido svg { position:absolute; inset:0 .85rem; width:calc(100% - 1.7rem); height:100%; overflow:visible; pointer-events:none }
+.sonido path { stroke:var(--hilo); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round }
+.sonido:focus-visible { outline:2px solid var(--text); outline-offset:2px }
 .menu-abrir { display:flex; align-items:center; gap:.7rem; min-height:48px; padding:.2rem 1rem .3rem 1.2rem; border-radius:3rem; color:var(--text); background:var(--bg); font:600 clamp(1.2rem,1.5vw,1.5rem)/1 var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1; letter-spacing:-.03em }
 .menu-abrir b { display:inline-block; font-weight:inherit; white-space:nowrap }
 .menu-abrir svg { width:2.5rem; height:1.4rem; overflow:visible }

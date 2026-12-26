@@ -84,6 +84,8 @@
     joltSpeed += (-jolt * 210 - joltSpeed * 8) * dt; jolt += joltSpeed * dt;
     for (let i = 0; i < 3; i++) thread[i] += (goal[i] - thread[i]) * (1 - Math.exp(-6 * dt));
 
+    window.sonido?.tensar(Math.min(.7, Math.abs(joltSpeed) / 850 + Math.abs(speed) / 14));
+
     const seen = [];
     items.forEach((item, i) => {
       const d = wrap(i - place), away = Math.abs(d);

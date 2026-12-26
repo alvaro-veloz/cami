@@ -17,6 +17,19 @@ body { background:none }
 .coffee-intro::backdrop { background:transparent }
 .coffee-intro.con-hilo { background:transparent }
 .coffee-intro.is-leaving { opacity:0 }
+/* Entrada: con sonido, la hebra vibra bajo la frase; en silencio, la tacha */
+.entrada { position:absolute; top:66svh; left:0; right:0; display:grid; justify-items:center; gap:clamp(.7rem,2svh,1.4rem); outline:none; color:#f3ece0; font-family:var(--font-display); font-variation-settings:"SOFT" 100,"WONK" 1 }
+.entrada[hidden] { display:none }
+.entrada button { position:relative; color:inherit; background:none; font:inherit; line-height:1.1; animation:entrada-sube .9s cubic-bezier(.2,1.5,.4,1) both }
+.entrada .entrada-sonido { padding:.1em .1em .42em; font-size:clamp(2.1rem,min(5vw,9svh),4.4rem); font-weight:600; letter-spacing:-.045em; white-space:nowrap }
+.entrada .entrada-silencio { min-height:48px; padding:.4rem 1rem; font-size:clamp(1.1rem,1.4vw,1.4rem); font-weight:500; opacity:.8; animation-delay:.14s; text-decoration:line-through wavy transparent 2px; transition:text-decoration-color .3s ease }
+.entrada .entrada-silencio:hover, .entrada .entrada-silencio:focus-visible { text-decoration-color:#e5484d }
+.entrada svg { position:absolute; left:0; bottom:0; width:100%; height:.42em; overflow:visible }
+.entrada path { stroke:#e5484d; stroke-width:3; stroke-linecap:round }
+.entrada button:focus-visible { outline:2px solid #f3ece0; outline-offset:4px; border-radius:.4rem }
+.is-leaving .entrada { pointer-events:none }
+@keyframes entrada-sube { from { opacity:0; translate:0 1.6rem; rotate:-2deg } }
+@media (prefers-reduced-motion:reduce) { .entrada button { animation:none } }
 html:has(.coffee-intro[open]) { overflow:hidden; scrollbar-gutter:stable; background:#09090f }
 .hero-title, .hero-lema, .site-header, .agenda-launch { transition:opacity .9s ease }
 html:has(.coffee-intro[open]:not(.is-leaving)) :is(.hero-title,.hero-lema,.site-header,.agenda-launch) { opacity:0; transition:none }
@@ -26,22 +39,21 @@ html:has(.coffee-intro[open]:not(.is-leaving)) :is(.hero-title,.hero-lema,.site-
 .coffee-loader .cup-handle { position:absolute; z-index:-1; width:5px; height:10px; background:#f3ece0; border:1px solid #2e2e2e; right:-4px; top:3px; border-radius:2px 10px 20px 2px }
 @media (prefers-reduced-motion:reduce) { .hero-title, .hero-lema, .site-header, .agenda-launch, .coffee-intro { transition:none } }
 
-/* ── Hero: dos mitades de papel y una hebra que las cruza ── */
+/* ── Hero: una tela que las manos abren y una hebra que la cruza ── */
 .hero-transition { position:relative; z-index:1; pointer-events:none }
 .hero-stage { position:relative; height:var(--hero-viewport,100svh); overflow:clip }
 .hero { position:absolute; inset:0; background:#09090f; color:#f3ece0 }
 .hero-hilo { position:absolute; inset:0; width:100%; height:100% }
 .hero-hilo[hidden] { display:none }
-.hero-tear { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
-.hero-tear > polyline { fill:none; stroke:#a6a19a; stroke-width:1 }
 .hero-title {
   position:absolute; inset:calc(var(--nav-h) + 1.2svh) clamp(1.5rem,4.4vw,5rem) auto;
   font:400 min(17.6vw,38svh)/.86 var(--font-display); letter-spacing:-.065em;
 }
 .hero-title-words { display:flex; justify-content:space-between }
 .hero-title-words > span { display:block; will-change:transform }
-.hero-title-words > :first-child, .hero-lema { transform:translateX(calc(-1 * var(--hero-split,0vw))) }
-.hero-title-words > :last-child { transform:translateX(var(--hero-split,0vw)) }
+.hero-title-words > :first-child { transform:translateX(var(--hero-uno,0)) }
+.hero-title-words > :last-child { transform:translateX(var(--hero-dos,0)) }
+.hero-lema { transform:translateX(var(--hero-tres,0)) }
 .hero-lema {
   position:absolute; left:clamp(1.5rem,4.4vw,5rem); bottom:clamp(1.75rem,5svh,3.5rem);
   max-width:15ch; font:300 clamp(1.3rem,1.9vw,2rem)/1.16 var(--font-display); letter-spacing:-.02em; text-wrap:balance;
@@ -58,8 +70,6 @@ html:has(.coffee-intro[open]:not(.is-leaving)) :is(.hero-title,.hero-lema,.site-
 html.hilo-cerca, html.hilo-cerca * { cursor:grab !important }
 html.hilo-tirando, html.hilo-tirando * { cursor:grabbing !important; user-select:none !important; -webkit-user-select:none !important }
 .hero-transition.is-tearing .hero-stage { position:sticky; top:0 }
-.hero-transition.is-tearing .hero { clip-path:url(#hero-tear-clip) }
-.hero-transition.is-tearing .hero-tear { opacity:var(--hero-seam-opacity,1) }
 .opening-sequence { position:relative; --opening-travel:130svh }
 .opening-sequence:has(.is-tearing)::after { content:''; display:block; height:calc(var(--opening-travel) + var(--sew-travel,0svh)) }
 .opening-sequence:has(.con-costura) { --sew-travel:190svh }

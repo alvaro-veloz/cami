@@ -116,6 +116,7 @@ function startThread() {
     for (let i = 0; i < 2; i++) { speed[i] += ((goal[i] - spot[i]) * 95 - speed[i] * 13) * dt; spot[i] += speed[i] * dt; }
     for (let i = 0; i < 3; i++) threadColor[i] += (threadGoal[i] - threadColor[i]) * (calm.matches ? 1 : 1 - Math.exp(-6 * dt));
     drawn = calm.matches ? 1 : Math.min(1, drawn + dt / 1.7);
+    window.sonido?.tensar(Math.min(.7, Math.hypot(...speed) / 1500 + (drawn < 1 ? .35 * Math.sin(Math.PI * drawn) : 0)));
 
     const { width: w } = stage, [x, y] = spot, side = title.left - base.left > x + size, end = title.bottom - base.top + 12;
     const rx = size * .86, ry = size * .64, turns = 2.12, lean = clamp(speed[0] * .0006, -.35, .35);

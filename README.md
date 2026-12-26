@@ -45,6 +45,7 @@ animaciones con GSAP y detalles ilustrados a mano (doodles en SVG).
 - «El hilo»: dos manos sostienen una hebra roja en el hero; en el proceso, una frase sale del nudo con el scroll; `js/union.js` lleva la hebra de una sección a otra
 - Fondo, texto e hilos cambian de color con el scroll y con cada tema de Servicios
 - Visor de fotos colgadas del hilo (`js/visor.js`): se arrastra, y responde a teclado, rueda y gestos
+- Sonido con botón de silencio (`js/sonido.js`, `audio/`): música ambiental en bucle, cada hilo cruje o cose según cuánto se mueve
 - Menú a pantalla completa: el hilo subraya el capítulo elegido y lo tiñe con su color (`js/menu.js`)
 - Párrafos que se desenredan palabra por palabra con GSAP (`js/parrafos.js`)
 - Dos carruseles tipo marquee:

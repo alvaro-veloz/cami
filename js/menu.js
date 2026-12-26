@@ -87,6 +87,7 @@
   function tick(now) {
     frame = 0;
     if (!menu.open) return;
+    if (!hilo.pulse(now)) { wake(); return; }
     draw(previous ? Math.min(now - previous, 40) / 1000 : 0); previous = now;
     if (!calm.matches) wake();
   }

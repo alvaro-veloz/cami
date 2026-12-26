@@ -86,6 +86,7 @@
   let strike = 1, slide = 0, loud = 0, clock = 0, frame = 0, previous = 0;
   function string(now) {
     frame = 0;
+    if (window.hilo?.pulse && !hilo.pulse(now)) { wake(); return; }
     const dt = previous ? Math.min(now - previous, 50) / 1000 : 0, on = sounding(), goal = on ? 0 : 1;
     previous = now; clock += dt;
     if (calm.matches) { strike = goal; slide = 0; }

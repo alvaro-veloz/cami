@@ -10,7 +10,14 @@
   const rows = [...gallery.querySelectorAll('.portrait-line')], map = contact.querySelector('.city-map svg');
   const top = element => element.getBoundingClientRect().top, bottom = element => element.getBoundingClientRect().bottom;
   const STEPS = 22, buffers = new Map(), shown = {};
-  let previous = 0, painted = 0, dirty = true, run = 0;
+  let previous = 0, run = 0, led = -99, trace = 0, last = NaN;
+  const queue = [];
+  // Lo que se va a dibujar se compara con el cuadro anterior: si nada cambió, la gráfica descansa.
+  function plan(path, radius, to) {
+    let sum = to * 977 + queue.length;
+    for (let i = 0; i < path.length; i += 3) sum += path[i] * (1 + i % 97) + path[i + 1] * (2 + i % 89);
+    trace += sum; queue.push([path, radius, to]);
+  }
 
   // Curva que pasa por todos los puntos, sin quiebres.
   function curve(name, points) {
@@ -46,8 +53,7 @@
     shown[name] = high < 0 ? goal : was + (goal - was) * (1 - Math.exp(-3.6 * dt));
     if (high > 0 && low < stage.height) run += Math.abs(shown[name] - was) * length;
     if (high < -20 || low > stage.height + 20 || shown[name] < .002) return;
-    stage.drawThread(path, radius, tinte, 0, shown[name]);
-    dirty = true;
+    plan(path, radius, shown[name]);
   }
 
   function bridges(dt) {
@@ -111,14 +117,18 @@
       : [[w * .975, foot - 30], [w * .9, foot + tall * .05], ...loops], main, dt);
   }
 
-  union.pintar = () => {
+  addEventListener('visibilitychange', () => { last = NaN; });
+  addEventListener('resize', () => { last = NaN; });
+  canvas.addEventListener('webglcontextrestored', () => { last = NaN; });
+  union.pintar = leads => {
+    if (leads) led = performance.now();
     const now = performance.now(), dt = previous ? Math.min(now - previous, 60) / 1000 : 0;
     // Durante la portada no hay nada que dibujar.
     const idle = bottom(about) > stage.height * 1.2 && top(side) > stage.height;
-    previous = now; painted = now;
-    if (idle && !dirty) return;
-    if (!stage.begin()) return;
-    dirty = false;
+    previous = now;
+    stage.width = canvas.clientWidth; stage.height = canvas.clientHeight;
+    if (!stage.width || !stage.height) return;
+    queue.length = 0; trace = tinte[0] * 7919 + tinte[1] * 6151 + tinte[2] * 4421;
     const story = union.proceso;
     if (story && process.classList.contains('hilo-story')) {
       const box = process.getBoundingClientRect();
@@ -128,14 +138,18 @@
         if (!moved) buffers.set('proceso', moved = new Float32Array(path.length));
         moved.set(path);
         if (shift) for (let i = 1; i < moved.length; i += 3) moved[i] += shift;
-        stage.drawThread(moved, story.radius, tinte);
-        dirty = true;
+        plan(moved, story.radius, 1);
       }
     }
-    run = 0; bridges(dt);
+    run = 0; if (!idle) bridges(dt);
+    if (!queue.length) trace = -1;
+    if (trace !== last && stage.begin()) {
+      last = trace;
+      for (const [path, radius, to] of queue) stage.drawThread(path, radius, tinte, 0, to);
+    }
     // La hebra que corre entre secciones apenas se oye.
     if (dt) window.sonido?.deslizar(Math.min(.5, run / dt / 3600));
   };
   // El proceso pide el dibujo en su mismo cuadro para que letras y hebra no se separen.
-  hilo.loop(canvas, () => { if (performance.now() - painted > 5) union.pintar(); });
+  hilo.loop(canvas, () => { if (performance.now() - led > 50) union.pintar(); });
 })();

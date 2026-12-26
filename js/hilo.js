@@ -209,13 +209,30 @@
   const cafe = document.querySelector('.coffee-intro');
   const waiting = () => Boolean(cafe?.open) && !cafe.classList.contains('is-leaving');
 
+  /* En el teléfono, dibujar a 120 cuadros sin que nadie toque nada solo calienta la batería:
+     60 mientras se toca o se desliza, 30 en reposo. Todos los hilos comparten el pulso para no separarse. */
+  const phone = matchMedia('(hover:none) and (pointer:coarse)');
+  let lively = 5000, beat = 0, drawn = 0, due = true;
+  function pulse(now) {
+    if (!phone.matches) return true;
+    if (now !== beat) { beat = now; due = now - drawn >= (now < lively ? 1000 / 60 : 1000 / 30) - 3; if (due) drawn = now; }
+    return due;
+  }
+  const stir = event => { lively = Math.max(lively, performance.now() + (event.type === 'click' ? 4000 : 2000)); };
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'scroll', 'click']) addEventListener(type, stir, { capture: true, passive: true });
+
   function loop(element, draw, first = false) {
+    const home = element.closest('dialog');
     let visible = false, frame = 0, previous = 0;
     function tick(now) {
       frame = 0;
+      if (!pulse(now) && !reduced.matches) { schedule(); return; }
+      // Con el menú, la agenda o una foto abiertos, lo de atrás descansa.
+      const cover = document.querySelector('dialog[open]:not(.coffee-intro)');
+      const rest = (!first && waiting()) || (cover && cover !== home && !reduced.matches);
       const dt = previous ? Math.min(now - previous, 60) / 1000 : 0;
-      previous = now;
-      if (first || !waiting()) draw(dt); else previous = 0;
+      previous = rest ? 0 : now;
+      if (!rest) draw(dt);
       if (!reduced.matches) schedule();
     }
     if (reduced.matches && !first) cafe?.addEventListener('close', schedule);
@@ -771,7 +788,7 @@
         wave: pluck * Math.exp(-pluckTime * 2.4) * Math.cos(pluckTime * 30) + Math.sin(clock * 1.1) * 3 * (1 - slack),
       });
       union.proceso = { path, scene, radius: wide ? clamp(w * .0022, 2.6, 4) : 2 };
-      union.pintar?.();
+      union.pintar?.(true);
 
       for (let i = 1; i < COUNT; i++) arc[i] = arc[i - 1] + Math.hypot(path[i * 3] - path[i * 3 - 3], path[i * 3 + 1] - path[i * 3 - 2]);
       const length = arc[COUNT - 1];
@@ -871,7 +888,7 @@
   // js/costura.js y js/colgados.js dibujan sus hilos con el mismo render.
   const puntas = {}, lienzo = document.querySelector('.hilo-union');
   const union = { canvas: lienzo, stage: createStage(lienzo), proceso: null, pintar: null };
-  window.hilo = { tinte, puntas, union, createStage, loop, trackPointer, soften, clamp, mix, smooth };
+  window.hilo = { pulse, tinte, puntas, union, createStage, loop, trackPointer, soften, clamp, mix, smooth };
 
   initHero();
   initServices();

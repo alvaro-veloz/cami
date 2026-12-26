@@ -92,3 +92,5 @@ versión del generador — si no coinciden, ajustar las rutas dentro de
 ## Licencia
 
 Proyecto privado — todos los derechos reservados.
+
+Al publicar cambios en `css/` o `js/`, sube el número `?v=` de `index.html`: Cloudflare y los navegadores guardan esos archivos hasta 4 horas.
